@@ -1,0 +1,25 @@
+"""Correo de hasta 254 caracteres; contraseña de 12 a 128, sin recortar ni registrar."""
+input RegisterInput {
+  email: String!
+  password: String!
+}
+
+"""Correo de hasta 254 caracteres; contraseña de 1 a 128 para validar cuentas existentes."""
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+"""Identidad propia; el registro público siempre asigna USER."""
+type Account {
+  id: ID!
+  email: String!
+  role: Role!
+}
+
+"""JWT de acceso con expiración UTC; no incluye refresh token en v1."""
+type SessionPayload {
+  accessToken: String!
+  expiresAt: String!
+  account: Account!
+}

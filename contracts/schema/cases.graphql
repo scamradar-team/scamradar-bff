@@ -1,0 +1,68 @@
+enum CaseStatus {
+  PENDING
+  ANALYZING
+  COMPLETED
+  FAILED
+}
+
+"""Texto: 1–10000; vendedor declarado: 1–200; enlace opcional, nunca se visita."""
+input CreateCaseInput {
+  offerText: String!
+  offerUrl: String
+  declaredSeller: String!
+}
+
+type Case {
+  id: ID!
+  offerText: String!
+  offerUrl: String
+  declaredSeller: String!
+  domain: String
+  status: CaseStatus!
+  createdAt: String!
+  updatedAt: String!
+}
+
+type CaseConnection {
+  nodes: [Case!]!
+  pageInfo: PageInfo!
+}
+
+enum RiskBand {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+type AnalysisEvidence {
+  id: ID!
+  ruleId: ID!
+  description: String!
+  excerpt: String
+}
+
+type ActivatedRule {
+  id: ID!
+  version: String!
+  description: String!
+  weight: Int!
+  evidenceIds: [ID!]!
+}
+
+type RiskThresholds {
+  mediumFrom: Int!
+  highFrom: Int!
+}
+
+"""Proyección del servicio; puntuación orientativa de 0 a 100, sin recálculo en BFF."""
+type Analysis {
+  id: ID!
+  caseId: ID!
+  score: Int!
+  band: RiskBand!
+  rulesVersion: String!
+  thresholds: RiskThresholds!
+  activatedRules: [ActivatedRule!]!
+  evidence: [AnalysisEvidence!]!
+  completedAt: String!
+}

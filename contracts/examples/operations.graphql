@@ -1,0 +1,91 @@
+mutation Register($input: RegisterInput!) {
+  register(input: $input) { accessToken expiresAt account { id email role } }
+}
+mutation Login($input: LoginInput!) {
+  login(input: $input) { accessToken expiresAt account { id email role } }
+}
+query Me {
+  me { id email role }
+}
+mutation CreateCase($input: CreateCaseInput!) {
+  createCase(input: $input) {
+    id offerText offerUrl declaredSeller domain status createdAt updatedAt
+  }
+}
+query Cases($page: PageInput) {
+  cases(page: $page) {
+    nodes { id status }
+    pageInfo { endCursor hasNextPage }
+  }
+}
+query Case($id: ID!) {
+  case(id: $id) { id status }
+}
+query Analysis($caseId: ID!) {
+  analysis(caseId: $caseId) {
+    id caseId score band rulesVersion completedAt
+    thresholds { mediumFrom highFrom }
+    activatedRules { id version description weight evidenceIds }
+    evidence { id ruleId description excerpt }
+  }
+}
+mutation CreateReport($input: CreateReportInput!) {
+  createReport(input: $input) { id domain status version reviews { decision reason reviewedAt } }
+}
+query DomainReports($domain: String!, $page: PageInput) {
+  domainReports(domain: $domain, page: $page) {
+    nodes { id domain status createdAt reviewedAt }
+    pageInfo { endCursor hasNextPage }
+  }
+}
+query Report($id: ID!) {
+  report(id: $id) {
+    id domain description declaredSeller status version createdAt
+    reviews { decision reason reviewedAt }
+  }
+}
+query PendingReports($page: PageInput) {
+  pendingReports(page: $page) {
+    nodes { id domain status version }
+    pageInfo { endCursor hasNextPage }
+  }
+}
+mutation ReviewReport($input: ReviewReportInput!) {
+  reviewReport(input: $input) { id status version reviews { decision reason reviewedAt } }
+}
+mutation FollowDomain($input: FollowDomainInput!) {
+  followDomain(input: $input) { id domain createdAt }
+}
+query FollowedDomains($page: PageInput) {
+  followedDomains(page: $page) {
+    nodes { id domain createdAt }
+    pageInfo { endCursor hasNextPage }
+  }
+}
+mutation UnfollowDomain($input: FollowDomainInput!) {
+  unfollowDomain(input: $input) { domain removed }
+}
+query Notifications($page: PageInput) {
+  notifications(page: $page) {
+    nodes { id domain message createdAt readAt }
+    pageInfo { endCursor hasNextPage }
+  }
+}
+mutation MarkNotificationRead($id: ID!) {
+  markNotificationRead(id: $id) { id readAt }
+}
+mutation StartInvestigation($input: StartInvestigationInput!) {
+  startInvestigation(input: $input) { id caseId status attempt createdAt updatedAt failureCode report { summary } }
+}
+query Investigation($id: ID!) {
+  investigation(id: $id) {
+    id caseId status attempt createdAt updatedAt failureCode
+    report {
+      summary evidence { source evidenceId description }
+      contradictions missingInformation recommendedChecks
+    }
+  }
+}
+mutation RetryInvestigation($input: RetryInvestigationInput!) {
+  retryInvestigation(input: $input) { id caseId status attempt createdAt updatedAt failureCode report { summary } }
+}

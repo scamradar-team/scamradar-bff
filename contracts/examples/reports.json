@@ -1,0 +1,27 @@
+[
+  {
+    "operationName": "CreateReport",
+    "variables": {"input": {"domain": "tienda.example.test", "description": "Solicitud de un código privado para reservar una oferta."}},
+    "response": {"data": {"createReport": {"id": "report-demo-1", "domain": "tienda.example.test", "status": "PENDING", "version": 1, "reviews": []}}}
+  },
+  {
+    "operationName": "DomainReports",
+    "variables": {"domain": "tienda.example.test", "page": {"first": 20}},
+    "response": {"data": {"domainReports": {"nodes": [{"id": "report-demo-1", "domain": "tienda.example.test", "status": "PENDING", "createdAt": "2026-11-06T18:00:00Z", "reviewedAt": null}, {"id": "report-demo-2", "domain": "tienda.example.test", "status": "VALIDATED", "createdAt": "2026-11-06T18:00:00Z", "reviewedAt": "2026-11-06T18:00:00Z"}, {"id": "report-demo-3", "domain": "tienda.example.test", "status": "DISCARDED", "createdAt": "2026-11-06T18:00:00Z", "reviewedAt": "2026-11-06T18:00:00Z"}], "pageInfo": {"endCursor": null, "hasNextPage": false}}}}
+  },
+  {
+    "operationName": "Report",
+    "variables": {"id": "report-demo-1"},
+    "response": {"data": {"report": {"id": "report-demo-1", "domain": "tienda.example.test", "description": "Solicitud de un código privado para reservar una oferta.", "declaredSeller": null, "status": "PENDING", "version": 1, "createdAt": "2026-11-06T18:00:00Z", "reviews": []}}}
+  },
+  {
+    "operationName": "PendingReports",
+    "variables": {"page": {"first": 20}},
+    "response": {"data": {"pendingReports": {"nodes": [{"id": "report-demo-1", "domain": "tienda.example.test", "status": "PENDING", "version": 1}], "pageInfo": {"endCursor": null, "hasNextPage": false}}}}
+  },
+  {
+    "operationName": "ReviewReport",
+    "variables": {"input": {"reportId": "report-demo-1", "decision": "VALIDATED", "reason": "Antecedentes revisados según el procedimiento administrativo.", "expectedVersion": 1}},
+    "response": {"data": {"reviewReport": {"id": "report-demo-1", "status": "VALIDATED", "version": 2, "reviews": [{"decision": "VALIDATED", "reason": "Antecedentes revisados según el procedimiento administrativo.", "reviewedAt": "2026-11-06T18:00:00Z"}]}}}
+  }
+]

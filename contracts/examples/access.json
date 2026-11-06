@@ -1,0 +1,17 @@
+[
+  {
+    "operationName": "Register",
+    "variables": {"input": {"email": "usuario@example.test", "password": "ClaveFicticia123!"}},
+    "response": {"data": {"register": {"accessToken": "TOKEN_FICTICIO_NO_UTILIZABLE", "expiresAt": "2026-11-06T18:15:00Z", "account": {"id": "account-demo-1", "email": "usuario@example.test", "role": "USER"}}}}
+  },
+  {
+    "operationName": "Login",
+    "variables": {"input": {"email": "usuario@example.test", "password": "ClaveFicticia123!"}},
+    "response": {"data": {"login": {"accessToken": "TOKEN_FICTICIO_NO_UTILIZABLE", "expiresAt": "2026-11-06T18:15:00Z", "account": {"id": "account-demo-1", "email": "usuario@example.test", "role": "USER"}}}}
+  },
+  {
+    "operationName": "Me",
+    "variables": {},
+    "response": {"data": {"me": {"id": "account-demo-1", "email": "usuario@example.test", "role": "USER"}}}
+  }
+]
