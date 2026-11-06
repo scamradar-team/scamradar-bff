@@ -8,13 +8,13 @@ No desplegar este esquema como API sin implementar y probar sus controles.
 - `authorization.md`: parámetros de identidad, límites de entrada, errores y matriz
   usuario/administrador para cada operación.
 - `integration.md`: operaciones internas propuestas, campos mínimos, versiones,
-  estados, idempotencia y acuerdos pendientes con B/C.
+  estados, idempotencia y definiciones pendientes de integración.
 
 El BFF adapta datos, verifica JWT, aplica autorización de entrada y delega.
 Analysis administra cuentas, casos, reglas e investigaciones persistidas.
 Reports administra reportes y sus revisiones. Tracking administra seguimientos,
 notificaciones y deduplicación. Investigator ejecuta trabajos y usa MCP real.
-Web consume exclusivamente este contrato. No se modificó ningún otro repositorio.
+Web consume exclusivamente este contrato.
 
 ## Verificación y entrega a consumidores
 

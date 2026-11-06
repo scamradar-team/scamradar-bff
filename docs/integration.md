@@ -3,7 +3,6 @@
 Inspección local: analysis, reports, tracking e investigator contienen README y
 licencia; no hay `.proto`, sobres AMQP o API REST versionados que verificar.
 Los nombres siguientes son propuestas de coordinación, no contratos ya acordados.
-Las referencias B/T004 y C/T005 describen tareas pendientes; no se declara su cierre.
 Un contrato versionado aprobado posteriormente prevalece y exige revisar esta tabla.
 
 ## Correspondencia de operaciones
@@ -103,10 +102,10 @@ Solo Reports emite ReportValidated tras validar; el BFF no fabrica eventos.
 
 ## Acuerdos pendientes de integración
 
-Con B: confirmar paquetes/métodos, identidad de servicio, identidad mínima,
+Servicios gRPC: confirmar paquetes/métodos, identidad de servicio, identidad mínima,
 paginación, proyección de antecedentes por estado, razones de error, concurrencia
 de revisión y formato de evidencias/versiones de reglas.
-Con C: confirmar operaciones, sobres, topología, autenticación, idempotencia,
+Seguimiento mediante AMQP: confirmar operaciones, sobres, topología, autenticación, idempotencia,
 retención, deadlines y payload/eventos. Con analysis/investigator: endpoints de
 persistencia, reintentos atómicos y aceptación REST no bloqueante.
 Sin esos acuerdos no se declara compatibilidad gRPC/AMQP ni integración real.
