@@ -1,0 +1,62 @@
+enum ReportStatus {
+  PENDING
+  VALIDATED
+  DISCARDED
+}
+
+enum ReviewDecision {
+  VALIDATED
+  DISCARDED
+}
+
+"""Dominio normalizado; descripción de 1–5000; vendedor opcional de 1–200."""
+input CreateReportInput {
+  domain: String!
+  description: String!
+  declaredSeller: String
+}
+
+"""Motivo obligatorio de 1–2000; versión para evitar sobrescribir otra revisión."""
+input ReviewReportInput {
+  reportId: ID!
+  decision: ReviewDecision!
+  reason: String!
+  expectedVersion: Int!
+}
+
+"""Resumen visible a autenticados, sin texto libre ni datos del denunciante."""
+type DomainReport {
+  id: ID!
+  domain: String!
+  status: ReportStatus!
+  createdAt: String!
+  reviewedAt: String
+}
+
+type DomainReportConnection {
+  nodes: [DomainReport!]!
+  pageInfo: PageInfo!
+}
+
+type ReportReview {
+  decision: ReviewDecision!
+  reason: String!
+  reviewedAt: String!
+}
+
+"""Detalle solo para autor o administrador; no expone identidad del autor o revisor."""
+type Report {
+  id: ID!
+  domain: String!
+  description: String!
+  declaredSeller: String
+  status: ReportStatus!
+  version: Int!
+  createdAt: String!
+  reviews: [ReportReview!]!
+}
+
+type ReportConnection {
+  nodes: [Report!]!
+  pageInfo: PageInfo!
+}

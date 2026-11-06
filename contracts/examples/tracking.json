@@ -1,0 +1,27 @@
+[
+  {
+    "operationName": "FollowDomain",
+    "variables": {"input": {"domain": "tienda.example.test"}},
+    "response": {"data": {"followDomain": {"id": "follow-demo-1", "domain": "tienda.example.test", "createdAt": "2026-11-06T18:00:00Z"}}}
+  },
+  {
+    "operationName": "FollowedDomains",
+    "variables": {"page": {"first": 20}},
+    "response": {"data": {"followedDomains": {"nodes": [{"id": "follow-demo-1", "domain": "tienda.example.test", "createdAt": "2026-11-06T18:00:00Z"}], "pageInfo": {"endCursor": null, "hasNextPage": false}}}}
+  },
+  {
+    "operationName": "UnfollowDomain",
+    "variables": {"input": {"domain": "tienda.example.test"}},
+    "response": {"data": {"unfollowDomain": {"domain": "tienda.example.test", "removed": true}}}
+  },
+  {
+    "operationName": "Notifications",
+    "variables": {"page": {"first": 20}},
+    "response": {"data": {"notifications": {"nodes": [{"id": "notification-demo-1", "domain": "tienda.example.test", "message": "Hay un nuevo reporte validado para un dominio seguido.", "createdAt": "2026-11-06T18:00:00Z", "readAt": null}], "pageInfo": {"endCursor": null, "hasNextPage": false}}}}
+  },
+  {
+    "operationName": "MarkNotificationRead",
+    "variables": {"id": "notification-demo-1"},
+    "response": {"data": {"markNotificationRead": {"id": "notification-demo-1", "readAt": "2026-11-06T18:00:00Z"}}}
+  }
+]

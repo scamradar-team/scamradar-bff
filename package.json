@@ -1,0 +1,36 @@
+{
+  "name": "scamradar-bff",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Contratos GraphQL de entrada de ScamRadar",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "schema:build": "node scripts/build-schema.cjs",
+    "test": "jest --runInBand --coverage",
+    "validate": "npm run schema:build && npm test"
+  },
+  "devDependencies": {
+    "graphql": "16.11.0",
+    "jest": "30.5.2"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "**/tests/**/*.test.cjs"
+    ],
+    "collectCoverageFrom": [
+      "scripts/*.cjs"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "branches": 60,
+        "functions": 60,
+        "lines": 60,
+        "statements": 60
+      }
+    }
+  }
+}

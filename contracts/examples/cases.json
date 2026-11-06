@@ -1,0 +1,22 @@
+[
+  {
+    "operationName": "CreateCase",
+    "variables": {"input": {"offerText": "Envía el código de acceso para reservar la oferta hoy.", "offerUrl": "https://tienda.example.test/oferta", "declaredSeller": "Vendedor declarado de ejemplo"}},
+    "response": {"data": {"createCase": {"id": "case-demo-1", "offerText": "Envía el código de acceso para reservar la oferta hoy.", "offerUrl": "https://tienda.example.test/oferta", "declaredSeller": "Vendedor declarado de ejemplo", "domain": "tienda.example.test", "status": "PENDING", "createdAt": "2026-11-06T18:00:00Z", "updatedAt": "2026-11-06T18:00:00Z"}}}
+  },
+  {
+    "operationName": "Cases",
+    "variables": {"page": {"first": 20}},
+    "response": {"data": {"cases": {"nodes": [{"id": "case-demo-1", "status": "COMPLETED"}], "pageInfo": {"endCursor": null, "hasNextPage": false}}}}
+  },
+  {
+    "operationName": "Case",
+    "variables": {"id": "case-demo-1"},
+    "response": {"data": {"case": {"id": "case-demo-1", "status": "COMPLETED"}}}
+  },
+  {
+    "operationName": "Analysis",
+    "variables": {"caseId": "case-demo-1"},
+    "response": {"data": {"analysis": {"id": "analysis-demo-1", "caseId": "case-demo-1", "score": 60, "band": "MEDIUM", "rulesVersion": "demo-1", "completedAt": "2026-11-06T18:00:00Z", "thresholds": {"mediumFrom": 40, "highFrom": 70}, "activatedRules": [{"id": "rule-code", "version": "demo-1", "description": "Solicitud de código de acceso", "weight": 60, "evidenceIds": ["evidence-demo-1"]}], "evidence": [{"id": "evidence-demo-1", "ruleId": "rule-code", "description": "Se solicita un código de acceso", "excerpt": "Envía el código de acceso"}]}}}
+  }
+]

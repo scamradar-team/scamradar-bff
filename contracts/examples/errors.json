@@ -1,0 +1,82 @@
+[
+  {
+    "data": null,
+    "errors": [
+      {
+        "message": "Debes iniciar sesión.",
+        "path": [
+          "case"
+        ],
+        "extensions": {
+          "code": "UNAUTHENTICATED",
+          "correlationId": "correlation-demo-1",
+          "retryable": false
+        }
+      }
+    ]
+  },
+  {
+    "data": null,
+    "errors": [
+      {
+        "message": "No se encontró el recurso.",
+        "path": [
+          "case"
+        ],
+        "extensions": {
+          "code": "NOT_FOUND",
+          "correlationId": "correlation-demo-1",
+          "retryable": false
+        }
+      }
+    ]
+  },
+  {
+    "data": null,
+    "errors": [
+      {
+        "message": "No tienes permiso para esta operación.",
+        "path": [
+          "reviewReport"
+        ],
+        "extensions": {
+          "code": "FORBIDDEN",
+          "correlationId": "correlation-demo-1",
+          "retryable": false
+        }
+      }
+    ]
+  },
+  {
+    "data": null,
+    "errors": [
+      {
+        "message": "Revisa los datos ingresados.",
+        "path": [
+          "createCase"
+        ],
+        "extensions": {
+          "code": "BAD_USER_INPUT",
+          "correlationId": "correlation-demo-1",
+          "retryable": false
+        }
+      }
+    ]
+  },
+  {
+    "data": null,
+    "errors": [
+      {
+        "message": "El servicio no está disponible temporalmente.",
+        "path": [
+          "startInvestigation"
+        ],
+        "extensions": {
+          "code": "SERVICE_UNAVAILABLE",
+          "correlationId": "correlation-demo-1",
+          "retryable": true
+        }
+      }
+    ]
+  }
+]

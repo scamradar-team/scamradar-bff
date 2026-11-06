@@ -1,0 +1,26 @@
+type Query {
+  me: Account! @access(level: AUTHENTICATED)
+  cases(page: PageInput): CaseConnection! @access(level: AUTHENTICATED)
+  case(id: ID!): Case! @access(level: AUTHENTICATED)
+  """Null mientras no existe análisis; caso ajeno/inexistente genera NOT_FOUND."""
+  analysis(caseId: ID!): Analysis @access(level: AUTHENTICATED)
+  domainReports(domain: String!, page: PageInput): DomainReportConnection! @access(level: AUTHENTICATED)
+  report(id: ID!): Report! @access(level: AUTHENTICATED)
+  pendingReports(page: PageInput): ReportConnection! @access(level: ADMIN)
+  followedDomains(page: PageInput): FollowedDomainConnection! @access(level: AUTHENTICATED)
+  notifications(page: PageInput): NotificationConnection! @access(level: AUTHENTICATED)
+  investigation(id: ID!): Investigation! @access(level: AUTHENTICATED)
+}
+
+type Mutation {
+  register(input: RegisterInput!): SessionPayload! @access(level: PUBLIC)
+  login(input: LoginInput!): SessionPayload! @access(level: PUBLIC)
+  createCase(input: CreateCaseInput!): Case! @access(level: AUTHENTICATED)
+  createReport(input: CreateReportInput!): Report! @access(level: AUTHENTICATED)
+  reviewReport(input: ReviewReportInput!): Report! @access(level: ADMIN)
+  followDomain(input: FollowDomainInput!): FollowedDomain! @access(level: AUTHENTICATED)
+  unfollowDomain(input: FollowDomainInput!): UnfollowDomainPayload! @access(level: AUTHENTICATED)
+  markNotificationRead(id: ID!): Notification! @access(level: AUTHENTICATED)
+  startInvestigation(input: StartInvestigationInput!): Investigation! @access(level: AUTHENTICATED)
+  retryInvestigation(input: RetryInvestigationInput!): Investigation! @access(level: AUTHENTICATED)
+}

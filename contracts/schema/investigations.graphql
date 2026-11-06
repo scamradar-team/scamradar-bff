@@ -1,0 +1,50 @@
+enum InvestigationStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+"""Clave de 1–128 caracteres; reenvío con igual clave y caso no duplica el trabajo."""
+input StartInvestigationInput {
+  caseId: ID!
+  idempotencyKey: String!
+}
+
+"""Reintento explícito solo desde FAILED; clave nueva por intento lógico."""
+input RetryInvestigationInput {
+  investigationId: ID!
+  idempotencyKey: String!
+}
+
+enum InvestigationFailureCode {
+  PROVIDER_UNAVAILABLE
+  TIME_LIMIT_EXCEEDED
+  TOOL_UNAVAILABLE
+  INTERNAL_ERROR
+}
+
+type InvestigationEvidenceReference {
+  source: String!
+  evidenceId: ID!
+  description: String!
+}
+
+type InvestigationReport {
+  summary: String!
+  evidence: [InvestigationEvidenceReference!]!
+  contradictions: [String!]!
+  missingInformation: [String!]!
+  recommendedChecks: [String!]!
+}
+
+type Investigation {
+  id: ID!
+  caseId: ID!
+  status: InvestigationStatus!
+  attempt: Int!
+  createdAt: String!
+  updatedAt: String!
+  failureCode: InvestigationFailureCode
+  report: InvestigationReport
+}

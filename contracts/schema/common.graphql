@@ -1,0 +1,28 @@
+"""Política declarativa: requiere implementación en el BFF y defensa en servicios."""
+directive @access(level: AccessLevel!) on FIELD_DEFINITION
+
+enum AccessLevel {
+  PUBLIC
+  AUTHENTICATED
+  ADMIN
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+input PageInput {
+  first: Int = 20
+  after: String
+}
+
+type PageInfo {
+  endCursor: String
+  hasNextPage: Boolean!
+}
+
+schema {
+  query: Query
+  mutation: Mutation
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "operationName": "StartInvestigation",
+    "variables": {"input": {"caseId": "case-demo-1", "idempotencyKey": "start-demo-1"}},
+    "response": {"data": {"startInvestigation": {"id": "investigation-demo-1", "caseId": "case-demo-1", "status": "PENDING", "attempt": 1, "createdAt": "2026-11-06T18:00:00Z", "updatedAt": "2026-11-06T18:00:00Z", "failureCode": null, "report": null}}}
+  },
+  {
+    "operationName": "Investigation",
+    "variables": {"id": "investigation-demo-1"},
+    "response": {"data": {"investigation": {"id": "investigation-demo-1", "caseId": "case-demo-1", "status": "COMPLETED", "attempt": 1, "createdAt": "2026-11-06T18:00:00Z", "updatedAt": "2026-11-06T18:00:00Z", "failureCode": null, "report": {"summary": "Se detecta una solicitud de código; no basta para afirmar fraude.", "evidence": [{"source": "analysis", "evidenceId": "evidence-demo-1", "description": "Solicitud de código presente en la oferta."}], "contradictions": [], "missingInformation": ["No se verificó la identidad del vendedor."], "recommendedChecks": ["Confirmar la oferta por un canal oficial sin compartir códigos."]}}}}
+  },
+  {
+    "operationName": "RetryInvestigation",
+    "variables": {"input": {"investigationId": "investigation-demo-2", "idempotencyKey": "retry-demo-2"}},
+    "response": {"data": {"retryInvestigation": {"id": "investigation-demo-2", "caseId": "case-demo-1", "status": "PENDING", "attempt": 2, "createdAt": "2026-11-06T18:00:00Z", "updatedAt": "2026-11-06T18:00:00Z", "failureCode": null, "report": null}}}
+  }
+]

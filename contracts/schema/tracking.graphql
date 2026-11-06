@@ -1,0 +1,33 @@
+"""Dominio normalizado, sin URL ni identidad del suscriptor."""
+input FollowDomainInput {
+  domain: String!
+}
+
+type FollowedDomain {
+  id: ID!
+  domain: String!
+  createdAt: String!
+}
+
+type FollowedDomainConnection {
+  nodes: [FollowedDomain!]!
+  pageInfo: PageInfo!
+}
+
+type Notification {
+  id: ID!
+  domain: String!
+  message: String!
+  createdAt: String!
+  readAt: String
+}
+
+type NotificationConnection {
+  nodes: [Notification!]!
+  pageInfo: PageInfo!
+}
+
+type UnfollowDomainPayload {
+  domain: String!
+  removed: Boolean!
+}
