@@ -22,8 +22,7 @@ y servidor doble; `contracts/grpc/` contiene el descriptor del proveedor. Cada c
 archivos, funciones y límites de evidencia.
 
 Estas pruebas no requieren servicios externos ni secretos reales. No acreditan integración
-con analysis, PostgreSQL, RabbitMQ o proveedor de investigaciones. Tampoco
-prueban propiedad de casos reales: sus adaptadores corresponden a otras tareas.
+con analysis, PostgreSQL, RabbitMQ o proveedor de investigaciones. Las pruebas de casos con dobles están en `cases/`; la integración real se verifica aparte.
 
 `integration/accounts-real.int-spec.ts` es una suite separada: sí consume analysis
 y PostgreSQL reales con datos y credenciales temporales. Se ejecuta con
@@ -33,3 +32,7 @@ su evidencia con las pruebas unitarias. Ver `docs/accounts-verification.md`.
 Se exige al menos 60 % en cada métrica para todos los scripts y archivos de src,
 incluida la entrada del servidor. El esquema declarativo y la documentación no se cuentan
 como código para elevar el porcentaje. No se excluye lógica propia del cálculo.
+
+`integration/cases-real.int-spec.ts` se ejecuta con `npm run test:cases-real`
+y `compose.cases-test.yaml`: creación, consulta y aislamiento privados con
+analysis/PostgreSQL reales. Ver `docs/cases.md`.

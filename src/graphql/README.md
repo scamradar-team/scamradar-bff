@@ -1,9 +1,9 @@
 # Ejecución GraphQL
 
-- `schema.ts`: `createSchema(auth,guard)` lee el SDL modular existente, exige una
+- `schema.ts`: `createSchema(auth,guard,cases)` lee el SDL modular existente, exige una
   política válida por operación y asigna resolvers envueltos por AccessGuard.
-  Solo login/register/me delegan a AuthService. El resto falla explícitamente
-  como no disponible después de autorizar; no simula lógica de negocio.
+  login/register/me delegan a AuthService; createCase/case/analysis a CasesService.
+  Las demás operaciones fallan como no disponibles después de autorizar.
 - `input-limits.ts`: `inputLimits` es ValidationRule; Document exige una operación
   y OperationDefinition recorre campos/fragments con `inspect(selectionSet,depth,
   fragments)` para limitar profundidad/campos expandidos y evitar ciclos.

@@ -13,3 +13,9 @@
 
 Solo se importan desde pruebas. No se copian al contenedor runtime ni se habilitan
 mediante variables de producción.
+
+- `cases-fixtures.ts`: caseFixture/analysisFixture son respuestas ficticias con
+  cero/LOW; fakeCases() retorna métodos Jest inyectables de CasesGateway.
+- `cases-grpc-double.ts`: startCasesDouble(handlers?) retorna target, calls y
+  close() del servidor doble; usa cases.proto real y registra metadata recibida.
+  Los handlers opcionales reciben llamada/callback para respuestas y fallos controlados.

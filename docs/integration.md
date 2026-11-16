@@ -13,10 +13,11 @@ Un contrato versionado aprobado posteriormente prevalece y exige revisar esta ta
 definidos en `authorization.md`. No es un argumento público. Acceso anónimo a
 cuentas lleva solo `correlationId` e identidad autenticada del BFF.
 Paquete de cuentas: `scamradar.analysis.v1`, servicio AccountService.
-Los paquetes `scamradar.cases.v1` y `scamradar.reports.v1` de la tabla inicial
-siguen siendo propuestas, sin acreditar compatibilidad con servidores existentes.
+Cases.CreateCase/GetCase/GetAnalysis consumen scamradar.cases.v1 del commit
+7853e52 de analysis, ver cases.md. Las demás operaciones de la tabla conservan
+su carácter de propuesta; no acreditan compatibilidad automática.
 
-| GraphQL v1 | Destino / operación propuesta | Entrada o adaptación mínima |
+| GraphQL v1 | Destino / operación (estado indicado arriba) | Entrada o adaptación mínima |
 | --- | --- | --- |
 | `register` | gRPC AccountService.Register | email, password; asignación USER en cuentas |
 | `login` | gRPC AccountService.Authenticate | email, password; respuesta de identidad sin hash |
@@ -111,4 +112,5 @@ de revisión y formato de evidencias/versiones de reglas.
 Seguimiento mediante AMQP: confirmar operaciones, sobres, topología, autenticación, idempotencia,
 retención, deadlines y payload/eventos. Con analysis/investigator: endpoints de
 persistencia, reintentos atómicos y aceptación REST no bloqueante.
-Sin esos acuerdos no se declara compatibilidad gRPC/AMQP ni integración real.
+Para operaciones todavía propuestas no se declara compatibilidad gRPC/AMQP.
+La integración comprobada de cuentas y casos se documenta por separado.

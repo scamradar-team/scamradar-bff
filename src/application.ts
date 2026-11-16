@@ -7,6 +7,8 @@ import { AppModule } from './app.module';
 import type { AppConfig } from './config';
 import { ACCOUNTS_GATEWAY, type AccountsGateway } from './accounts/accounts.gateway';
 import { AuthService } from './auth/auth.service';
+import { CASES_GATEWAY, type CasesGateway } from './cases/cases.gateway';
+import { CasesService } from './cases/cases.service';
 import { AccessGuard } from './security/access.guard';
 import { RequestLimiter } from './security/request-limiter';
 import { formatPublicError } from './security/errors';
@@ -16,12 +18,12 @@ import { inputLimits } from './graphql/input-limits';
 import { errorPlugin } from './graphql/error-plugin';
 import { transportError, transportMiddleware, type InternalRequest } from './http/transport';
 
-export async function createApplication(config: AppConfig, gateway?: AccountsGateway) {
-  const app = await NestFactory.create(AppModule.configure(config, gateway), {
+export async function createApplication(config: AppConfig, gateway?: AccountsGateway, cases?: CasesGateway) {
+  const app = await NestFactory.create(AppModule.configure(config, gateway, cases), {
     bodyParser: false, logger: false, abortOnError: false,
   });
   const server = new ApolloServer<RequestContext>({
-    schema: createSchema(app.get(AuthService), app.get(AccessGuard)),
+    schema: createSchema(app.get(AuthService), app.get(AccessGuard), app.get(CasesService)),
     introspection: !config.production, includeStacktraceInErrorResponses: false,
     allowBatchedHttpRequests: false, validationRules: [inputLimits], formatError: formatPublicError,
     plugins: [ApolloServerPluginLandingPageDisabled(), errorPlugin],
@@ -39,6 +41,7 @@ export async function createApplication(config: AppConfig, gateway?: AccountsGat
   return { app, server, async close() {
     await server.stop();
     app.get<AccountsGateway>(ACCOUNTS_GATEWAY).close?.();
+    app.get<CasesGateway>(CASES_GATEWAY).close?.();
     await app.close();
   } };
 }

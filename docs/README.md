@@ -12,6 +12,7 @@ No implementa cuentas, hashes, persistencia, puntuación o moderación de report
 - `authentication.md`: flujo ejecutable, configuración, cuotas y estado de SR-T007.
 - `accounts-gateway.md`: puerto consumidor de cuentas y límites de la evidencia gRPC.
 - `accounts-verification.md`: prueba reproducible con el proveedor real y PostgreSQL.
+- `cases.md`: operaciones consumidas, cliente Cases y recorrido real de creación/consulta.
 
 El BFF adapta datos, verifica JWT, aplica autorización de entrada y delega.
 Analysis administra cuentas, casos, reglas e investigaciones persistidas.
@@ -32,7 +33,7 @@ se verifican con aserciones, no se computan como lógica ejecutable.
 
 El artefacto compartible es `dist/schema.graphql`, generado localmente, junto con
 `contracts/` y esta documentación. No se ha publicado ni enviado a terceros.
-Antes de implementar adaptadores se deben resolver los acuerdos enumerados en
+Para los adaptadores todavía pendientes se deben resolver los acuerdos enumerados en
 `integration.md`; no constituyen bloqueos para validar este contrato de entrada.
 
 ## Dependencias

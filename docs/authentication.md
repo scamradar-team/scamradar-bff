@@ -14,8 +14,8 @@
    Sin cuentas disponibles no se permite la operación administrativa.
 
 La política se ejecuta en cada campo raíz del SDL, también con alias/fragments.
-Las operaciones de casos, reportes, seguimiento e investigaciones todavía no
-tienen adaptadores: después de la guarda responden SERVICE_UNAVAILABLE.
+createCase, case y analysis delegan al adaptador Cases descrito en cases.md.
+Reportes, seguimiento e investigaciones responden SERVICE_UNAVAILABLE tras la guarda.
 Restringir revisión está implementado; no se ejecutan revisiones ni servidores ajenos.
 No hay renovación/revocación de tokens o lógica de cuentas en navegador.
 
@@ -52,8 +52,8 @@ Rotar la clave invalida los tokens previos; no hay registro de revocación indiv
 - Errores GraphQL/HTTP saneados con código, correlación generada y retryable;
   no incluyen trazas, cuerpos originales, mensajes gRPC o valores de credenciales.
 
-Las pruebas cubren aislamiento de `me`; no equivalen a probar propiedad de casos
-reales, porque esos endpoints aún no existen en este servidor.
+Las pruebas de acceso cubren aislamiento de `me`. La suite separada de casos
+verifica propiedad entre cuentas reales; su reproducción está en cases.md.
 
 ## Estado de la entrega
 
@@ -67,8 +67,7 @@ el proveedor cuando se omite. No se modifican el registro público ni modelos aj
 El alcance funcional de SR-T007 queda verificado localmente. El servicio de cuentas
 actual no ofrece TLS; la prueba usa exclusivamente una red Docker interna y la
 excepción explícita de desarrollo. Producción permanece bloqueada por configuración
-si se intenta usar gRPC sin TLS. Casos, sus campos nuevos y el recorrido de SR-T008
-siguen fuera de esta entrega.
+si se intenta usar gRPC sin TLS. El recorrido de casos se documenta en cases.md.
 
 ## Verificación del 14 de noviembre de 2026
 
