@@ -1,4 +1,4 @@
-# Pruebas del contrato
+# Pruebas del contrato y autenticación
 
 Ejecutar `npm run validate` con Node.js 24 o construir el target `validation`
 del Dockerfile. No se requieren servicios ni credenciales.
@@ -15,12 +15,21 @@ del Dockerfile. No se requieren servicios ni credenciales.
   `graphql`; ejecuta selecciones con respuestas fijas para comprobar forma,
   nullability y enums. Incluye entradas inválidas, respuestas incorrectas y errores.
 
-Los callbacks de Jest reciben fixtures o casos parametrizados y verifican
-aserciones; no son implementaciones de resolvers de negocio. No demuestran que
-un servidor autorice correctamente ni que exista conexión gRPC/AMQP/REST/MCP.
-Los límites de longitud, formato, cuota, propiedad, transiciones e idempotencia
-necesitarán pruebas de implementación al construir los componentes correspondientes.
+Las pruebas anteriores validan el contrato declarativo. `auth/` prueba además
+el servidor ejecutable: JWT, cuotas, autorización, entrada y errores por HTTP,
+y transporte gRPC real contra un doble explícito. `support/` contiene fixtures
+y servidor doble; `contracts/grpc/` contiene el descriptor del proveedor. Cada carpeta documenta
+archivos, funciones y límites de evidencia.
 
-Se exige al menos 60 % de cobertura de todos los scripts propios, incluidos el
-cargador y la entrada CLI. El esquema declarativo y la documentación no se cuentan
+Estas pruebas no requieren servicios externos ni secretos reales. No acreditan integración
+con analysis, PostgreSQL, RabbitMQ o proveedor de investigaciones. Tampoco
+prueban propiedad de casos reales: sus adaptadores corresponden a otras tareas.
+
+`integration/accounts-real.int-spec.ts` es una suite separada: sí consume analysis
+y PostgreSQL reales con datos y credenciales temporales. Se ejecuta con
+`npm run test:accounts-real` dentro de `compose.accounts-test.yaml`; no se mezcla
+su evidencia con las pruebas unitarias. Ver `docs/accounts-verification.md`.
+
+Se exige al menos 60 % en cada métrica para todos los scripts y archivos de src,
+incluida la entrada del servidor. El esquema declarativo y la documentación no se cuentan
 como código para elevar el porcentaje. No se excluye lógica propia del cálculo.

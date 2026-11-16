@@ -123,4 +123,7 @@ normalizada; autenticados 120/minuto por sujeto; investigación 3/minuto y un
 trabajo activo por caso. Ajustes requieren medición y documentación.
 Deadline total BFF 10 s, gRPC 3 s, AMQP 3 s y aceptación REST 5 s, siempre
 acotados por el tiempo restante. Investigar no espera al proveedor para responder.
-Estas son obligaciones de implementación futura, no controles ejecutados aquí.
+El estado de implementación está en `authentication.md`: ya se ejecutan JWT,
+políticas raíz, credenciales, CORS, tamaño, profundidad, campos y cuotas locales.
+Las cuotas distribuidas, presupuestos de listas y controles de recursos de los
+servicios siguen siendo obligaciones futuras. No se declaran implementados aquí.

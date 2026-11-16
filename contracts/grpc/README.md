@@ -1,0 +1,16 @@
+# Contrato consumidor de analysis
+
+`analysis.proto` es una copia sin modificaciones de `protos/analysis.proto` del
+repositorio scamradar-analysis, commit `327d29efed4264a1268229b093730c273cca71e1`
+(PR #3 integrado). El propietario del contrato es analysis; no se mantiene una
+versión alternativa aquí. La copia permite construir el cliente y sus pruebas
+sin depender de rutas de otros repositorios. Al actualizar, comparar con el origen.
+
+Define `scamradar.analysis.v1.AccountService`, métodos Register, Authenticate y
+GetAccount; mensajes de credenciales/identificador y Account con AccountRole.
+El adaptador del BFF proyecta id/email/role, conserva USER=0 al deserializar y
+rechaza ANALYST/REVIEWER en lugar de asignar permisos que no contempla GraphQL.
+El servidor asigna full_name por defecto cuando no se envía; el BFF no fabrica nombres.
+
+Los dobles unitarios utilizan este mismo descriptor, pero las pruebas contra el
+servicio real son independientes y están en `tests/integration`.
