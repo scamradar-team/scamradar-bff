@@ -1,14 +1,17 @@
 # Responsabilidades y alcance
 
-Esta entrega define contratos; no implementa NestJS, autenticación, guards,
-resolvers, persistencia, puntuación, moderación ni servidores de otros repositorios.
-La directiva `@access` es metadato declarativo: no protege un servidor por sí sola.
-No desplegar este esquema como API sin implementar y probar sus controles.
+El BFF implementa el servidor NestJS/Apollo de acceso y ejecuta las políticas de
+la directiva `@access` en cada campo raíz. La directiva aislada continúa siendo
+metadato, no un mecanismo de seguridad fuera de este servidor.
+No implementa cuentas, hashes, persistencia, puntuación o moderación de reportes.
 
 - `authorization.md`: parámetros de identidad, límites de entrada, errores y matriz
   usuario/administrador para cada operación.
 - `integration.md`: operaciones internas propuestas, campos mínimos, versiones,
   estados, idempotencia y definiciones pendientes de integración.
+- `authentication.md`: flujo ejecutable, configuración, cuotas y estado de SR-T007.
+- `accounts-gateway.md`: puerto consumidor de cuentas y límites de la evidencia gRPC.
+- `accounts-verification.md`: prueba reproducible con el proveedor real y PostgreSQL.
 
 El BFF adapta datos, verifica JWT, aplica autorización de entrada y delega.
 Analysis administra cuentas, casos, reglas e investigaciones persistidas.
@@ -20,9 +23,11 @@ Web consume exclusivamente este contrato.
 
 `npm run validate` compone el SDL, valida todas las operaciones de ejemplo,
 coerciona sus variables, comprueba respuestas ficticias y detecta omisiones de
-política o entradas de propietario/rol. Las pruebas no verifican seguridad de un
-servidor inexistente, algoritmos de riesgo ni integración entre servicios.
-La cobertura corresponde a todos los scripts propios; SDL y documentación
+política o entradas de propietario/rol. Además compila el servidor y prueba JWT,
+autorización, HTTP y comunicación gRPC con un doble de cuentas.
+La suite separada `test:accounts-real` verifica el proveedor de cuentas integrado
+en analysis y PostgreSQL, con datos temporales. No verifica algoritmos de riesgo.
+La cobertura corresponde a todos los scripts y archivos TypeScript propios; SDL y documentación
 se verifican con aserciones, no se computan como lógica ejecutable.
 
 El artefacto compartible es `dist/schema.graphql`, generado localmente, junto con
@@ -30,11 +35,10 @@ El artefacto compartible es `dist/schema.graphql`, generado localmente, junto co
 Antes de implementar adaptadores se deben resolver los acuerdos enumerados en
 `integration.md`; no constituyen bloqueos para validar este contrato de entrada.
 
-## Dependencias de validación
+## Dependencias
 
-La inspección de `npm audit` del 6 de noviembre de 2026 señala alertas bajas y
-moderadas en dependencias transitivas de Jest, incluidas `deepmerge`, `glob` y
-`minimatch`, aun usando Jest 30.5.2. No hay dependencias de producción en esta
-entrega. No se fuerzan versiones major transitivas incompatibles para ocultar
-las alertas. Repetir la auditoría y actualizar el árbol compatible antes de
-incorporar un servidor o procesar documentos externos; los fixtures son locales.
+NestJS 11 mantiene compatibilidad CommonJS con el proyecto. Apollo 5 y GraphQL 16
+ejecutan el SDL existente. El lockfile fija las versiones. Los overrides de
+`@graphql-tools/utils` 12.0.2 y `multer` 2.5.0 incorporan correcciones de seguridad
+en dependencias transitivas; el servidor no habilita cargas de archivos.
+Repetir `npm audit --omit=dev` y `npm audit` para distinguir ejecución y pruebas.

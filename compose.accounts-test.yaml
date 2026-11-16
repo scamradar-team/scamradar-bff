@@ -1,0 +1,53 @@
+services:
+  database:
+    image: postgres:16-alpine
+    command: [postgres, -c, log_min_error_statement=panic, -c, log_error_verbosity=terse]
+    environment:
+      POSTGRES_DB: accounts_verification
+      POSTGRES_USER: accounts_verification
+      POSTGRES_PASSWORD: ${TEST_DATABASE_PASSWORD:?Configura una clave temporal}
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U accounts_verification -d accounts_verification]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  accounts:
+    build:
+      context: ${ANALYSIS_BUILD_CONTEXT:?Indica la copia del commit de analysis}
+    environment:
+      DATABASE_URL: postgresql+psycopg2://accounts_verification:${TEST_DATABASE_PASSWORD}@database:5432/accounts_verification
+      GRPC_PORT: 50051
+      INTERNAL_AUTH_TOKEN: ${TEST_INTERNAL_TOKEN:?Configura una credencial temporal}
+    depends_on:
+      database:
+        condition: service_healthy
+  bff:
+    build:
+      context: .
+      target: runtime
+    environment:
+      NODE_ENV: development
+      JWT_SECRET: ${TEST_JWT_SECRET:?Configura una clave temporal}
+      JWT_TTL_SECONDS: 900
+      ACCOUNTS_PROTO_PATH: /app/contracts/grpc/analysis.proto
+      ACCOUNTS_GRPC_SERVICE: scamradar.analysis.v1.AccountService
+      ACCOUNTS_GRPC_TARGET: accounts:50051
+      ACCOUNTS_INTERNAL_TOKEN: ${TEST_INTERNAL_TOKEN}
+      ACCOUNTS_ALLOW_INSECURE: "true"
+    depends_on: [accounts]
+  checks:
+    build:
+      context: .
+      target: validation
+    command: [npm, run, test:accounts-real]
+    environment:
+      BFF_TEST_URL: http://bff:3000/graphql
+      TEST_JWT_SECRET: ${TEST_JWT_SECRET}
+      TEST_INTERNAL_TOKEN: ${TEST_INTERNAL_TOKEN}
+      ACCOUNTS_TEST_TARGET: accounts:50051
+    depends_on: [bff]
+networks:
+  default:
+    internal: true

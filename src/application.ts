@@ -1,0 +1,44 @@
+import 'reflect-metadata';
+import { NestFactory } from '@nestjs/core';
+import { ApolloServer } from '@apollo/server';
+import { ApolloServerPluginLandingPageDisabled } from '@apollo/server/plugin/disabled';
+import { expressMiddleware } from '@as-integrations/express5';
+import { AppModule } from './app.module';
+import type { AppConfig } from './config';
+import { ACCOUNTS_GATEWAY, type AccountsGateway } from './accounts/accounts.gateway';
+import { AuthService } from './auth/auth.service';
+import { AccessGuard } from './security/access.guard';
+import { RequestLimiter } from './security/request-limiter';
+import { formatPublicError } from './security/errors';
+import type { RequestContext } from './security/identity';
+import { createSchema } from './graphql/schema';
+import { inputLimits } from './graphql/input-limits';
+import { errorPlugin } from './graphql/error-plugin';
+import { transportError, transportMiddleware, type InternalRequest } from './http/transport';
+
+export async function createApplication(config: AppConfig, gateway?: AccountsGateway) {
+  const app = await NestFactory.create(AppModule.configure(config, gateway), {
+    bodyParser: false, logger: false, abortOnError: false,
+  });
+  const server = new ApolloServer<RequestContext>({
+    schema: createSchema(app.get(AuthService), app.get(AccessGuard)),
+    introspection: !config.production, includeStacktraceInErrorResponses: false,
+    allowBatchedHttpRequests: false, validationRules: [inputLimits], formatError: formatPublicError,
+    plugins: [ApolloServerPluginLandingPageDisabled(), errorPlugin],
+  });
+  await server.start();
+  app.use('/graphql', ...transportMiddleware(config, app.get(RequestLimiter)), expressMiddleware(server, {
+    context: async ({ req }) => {
+      const request = req as InternalRequest;
+      return { correlationId: request.correlationId, deadline: request.deadline,
+        ip: request.socket.remoteAddress ?? 'unknown', authorization: request.headers.authorization };
+    },
+  }));
+  app.use(transportError);
+  await app.init();
+  return { app, server, async close() {
+    await server.stop();
+    app.get<AccountsGateway>(ACCOUNTS_GATEWAY).close?.();
+    await app.close();
+  } };
+}

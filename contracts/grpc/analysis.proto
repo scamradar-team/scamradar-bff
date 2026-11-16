@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package scamradar.analysis.v1;
+
+enum AccountRole {
+  USER = 0;
+  ADMIN = 1;
+  ANALYST = 2;
+  REVIEWER = 3;
+}
+
+message Account {
+  string id = 1;
+  string email = 2;
+  string full_name = 3;
+  AccountRole role = 4;
+}
+
+message RegisterRequest {
+  string email = 1;
+  string password = 2;
+  string full_name = 3;
+}
+
+message AuthenticateRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message GetAccountRequest {
+  string account_id = 1;
+}
+
+service AccountService {
+  rpc Register(RegisterRequest) returns (Account);
+  rpc Authenticate(AuthenticateRequest) returns (Account);
+  rpc GetAccount(GetAccountRequest) returns (Account);
+}

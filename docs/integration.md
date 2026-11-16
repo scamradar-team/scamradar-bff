@@ -1,8 +1,10 @@
 # Correspondencia interna propuesta v1
 
-Inspección local: analysis, reports, tracking e investigator contienen README y
-licencia; no hay `.proto`, sobres AMQP o API REST versionados que verificar.
-Los nombres siguientes son propuestas de coordinación, no contratos ya acordados.
+El inventario inicial ya no describe el estado actual: existen contratos de reports
+y tracking. La tabla siguiente conserva la propuesta original de correspondencia;
+no acredita compatibilidad automática con esos contratos.
+Para SR-T007 se consume el contrato/servidor de cuentas del PR #3 de analysis.
+El adaptador y sus requisitos están en `accounts-gateway.md`.
 Un contrato versionado aprobado posteriormente prevalece y exige revisar esta tabla.
 
 ## Correspondencia de operaciones
@@ -10,14 +12,15 @@ Un contrato versionado aprobado posteriormente prevalece y exige revisar esta ta
 `IdentityContextV1` acompaña llamadas privadas y contiene los cuatro campos
 definidos en `authorization.md`. No es un argumento público. Acceso anónimo a
 cuentas lleva solo `correlationId` e identidad autenticada del BFF.
-Paquetes gRPC propuestos: `scamradar.accounts.v1`, `scamradar.cases.v1`,
-`scamradar.reports.v1`. Los nombres de métodos deben acordarse antes del adaptador.
+Paquete de cuentas: `scamradar.analysis.v1`, servicio AccountService.
+Los paquetes `scamradar.cases.v1` y `scamradar.reports.v1` de la tabla inicial
+siguen siendo propuestas, sin acreditar compatibilidad con servidores existentes.
 
 | GraphQL v1 | Destino / operación propuesta | Entrada o adaptación mínima |
 | --- | --- | --- |
-| `register` | gRPC Accounts.Register | email, password; asignación USER en cuentas |
-| `login` | gRPC Accounts.Authenticate | email, password; respuesta de identidad sin hash |
-| `me` | gRPC Accounts.GetAccount | context.subjectId |
+| `register` | gRPC AccountService.Register | email, password; asignación USER en cuentas |
+| `login` | gRPC AccountService.Authenticate | email, password; respuesta de identidad sin hash |
+| `me` | gRPC AccountService.GetAccount | account_id derivado de context.subjectId |
 | `createCase` | gRPC Cases.CreateCase | oferta + contexto; devolver caso persistido |
 | `cases` | gRPC Cases.ListCases | page + contexto; filtrar por sujeto |
 | `case` | gRPC Cases.GetCase | id + contexto |
@@ -26,7 +29,7 @@ Paquetes gRPC propuestos: `scamradar.accounts.v1`, `scamradar.cases.v1`,
 | `report` | gRPC Reports.GetReport | id + contexto; autor o ADMIN |
 | `pendingReports` | gRPC Reports.ListPendingReports | page + contexto ADMIN |
 | `createReport` | gRPC Reports.CreateReport | entrada + contexto; autor/estado asignados en reports |
-| `reviewReport` | gRPC Reports.ReviewReport | entrada + contexto; comprobar rol vigente en Accounts.GetAccount |
+| `reviewReport` | gRPC Reports.ReviewReport | entrada + contexto; comprobar rol vigente en AccountService.GetAccount |
 | `followedDomains` | AMQP ListFollowedDomains | page + contexto |
 | `followDomain` | AMQP FollowDomain | dominio + contexto |
 | `unfollowDomain` | AMQP UnfollowDomain | dominio + contexto |
@@ -87,7 +90,7 @@ Colas durables, publicación persistente con confirmación; acuse tras persistir
 deduplicación por requestId y sujeto para mutaciones, máximo 3 reintentos con
 backoff y cola de errores. No reejecutar mutaciones expiradas; reconciliar efectos.
 El BFF no reintenta automáticamente ante timeout. Respuestas tardías no reabren
-solicitudes vencidas. Acordar TTL, retención de deduplicación y topología con C.
+solicitudes vencidas. Confirmar TTL, retención de deduplicación y topología del servicio.
 
 ## Eventos, independientes de GraphQL
 

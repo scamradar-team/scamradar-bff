@@ -4,7 +4,8 @@ API Gateway y BFF desarrollado con NestJS y TypeScript.
 
 Expone GraphQL al frontend y coordina los servicios mediante gRPC, RabbitMQ y REST. Gestiona la autenticación de entrada y contiene la configuración común de despliegue.
 
-Estado: contratos de entrada definidos; servidor e integraciones todavía no implementados.
+Estado: servidor de entrada, JWT y políticas de acceso implementados y verificados
+contra el servicio real AccountService de analysis en Docker con datos de prueba.
 
 ## Contrato de entrada
 
@@ -12,13 +13,43 @@ Estado: contratos de entrada definidos; servidor e integraciones todavía no imp
 - [Autorización](docs/authorization.md): identidad interna, propiedad y matriz de permisos.
 - [Integración propuesta](docs/integration.md): correspondencia con servicios y versiones.
 - [Responsabilidades](docs/README.md): alcance y límites de esta entrega.
-- [Pruebas](tests/README.md): validación estática y ejemplos; no acreditan integraciones.
+- [Autenticación y configuración](docs/authentication.md): ejecución de SR-T007 y límites comprobados.
+- [Puerto de cuentas](docs/accounts-gateway.md): adaptador al contrato integrado de analysis.
+- [Verificación real](docs/accounts-verification.md): reproducción del recorrido con PostgreSQL.
+- [Pruebas](tests/README.md): contrato, HTTP y gRPC con dobles identificados.
 
-Validación reproducible preferida: `docker build --target validation -t scamradar-bff-contracts .`.
-Alternativa local con Node.js 24: `npm ci && npm test`.
+Validación reproducible: `docker build --target validation -t scamradar-bff-validation .`.
+Alternativa local con Node.js 24: `npm ci && npm run validate`.
 `npm run schema:build` genera `dist/schema.graphql`; el archivo generado no se versiona.
-No hay aplicación que arrancar ni endpoint GraphQL disponible en esta entrega.
 
-`package.json` define las tareas y dependencias de validación; `package-lock.json`
-fija sus versiones. `Dockerfile` ejecuta la misma validación sin abrir puertos.
+## Arranque con Docker
+
+Copiar `.env.example` a `.env`, generar una clave con `openssl rand -hex 32` y
+guardarla solo en `JWT_SECRET`. Nunca compartirla ni incluirla en el repositorio.
+
+```bash
+docker compose up --build -d
+```
+
+Endpoint: `POST http://localhost:3000/graphql`. El puerto se publica solo en localhost.
+Si 3000 está ocupado, cambiar `BFF_HTTP_PORT` en `.env` y usar ese puerto en la
+URL GraphQL del frontend. El puerto interno del contenedor permanece en 3000.
+`docker compose down` detiene el servicio. Sin configuración de cuentas, el BFF
+arranca, pero registro/inicio devuelven `SERVICE_UNAVAILABLE`; no hay cuentas ficticias.
+Los detalles para montar el contrato externo y TLS están en `docs/accounts-gateway.md`.
+El contrato integrado ya se incluye en `/app/contracts/grpc/analysis.proto`.
+El frontend existente no necesita cambios para consumir login/register.
+
+En desarrollo local sin contenedores: `npm run build` y
+`node --env-file=.env dist/server/main.js`. En producción terminar TLS en el
+ingreso, definir orígenes HTTPS y configurar TLS/credencial interna para cuentas.
+
+`src/` contiene el servidor y está documentado en [su índice](src/README.md).
+`package.json` define tareas y dependencias; `package-lock.json` fija las versiones.
+`tsconfig.json` activa tipado estricto y compila a `dist/server`.
+`Dockerfile` separa construcción, validación y ejecución sin usuario root.
+`compose.yaml` arranca únicamente el BFF, con montajes de solo lectura y sin bases.
+`compose.accounts-test.yaml` levanta únicamente el entorno aislado de verificación;
+no sustituye el despliegue compartido ni publica bases o gRPC al host.
+`.env.example` enumera variables; no contiene credenciales utilizables.
 Se conserva la licencia MIT y los avisos existentes.

@@ -1,0 +1,27 @@
+services:
+  bff:
+    build:
+      context: .
+      target: runtime
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 3000
+      JWT_SECRET: ${JWT_SECRET:?Configura JWT_SECRET antes de iniciar}
+      JWT_ISSUER: ${JWT_ISSUER:-scamradar-bff}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-scamradar-web}
+      JWT_TTL_SECONDS: ${JWT_TTL_SECONDS:-900}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      ACCOUNTS_PROTO_PATH: ${ACCOUNTS_PROTO_PATH:-}
+      ACCOUNTS_GRPC_TARGET: ${ACCOUNTS_GRPC_TARGET:-}
+      ACCOUNTS_GRPC_SERVICE: ${ACCOUNTS_GRPC_SERVICE:-scamradar.analysis.v1.AccountService}
+      ACCOUNTS_INTERNAL_TOKEN: ${ACCOUNTS_INTERNAL_TOKEN:-}
+      ACCOUNTS_CA_PATH: ${ACCOUNTS_CA_PATH:-}
+      ACCOUNTS_ALLOW_INSECURE: ${ACCOUNTS_ALLOW_INSECURE:-false}
+    ports:
+      - "127.0.0.1:${BFF_HTTP_PORT:-3000}:3000"
+    volumes:
+      - ${ACCOUNTS_CONTRACT_DIR:-./contracts}:/run/accounts:ro
+      - ${ACCOUNTS_TLS_DIR:-./contracts}:/run/tls:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]

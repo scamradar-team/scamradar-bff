@@ -1,0 +1,15 @@
+# Soporte de pruebas
+
+- `auth-fixtures.ts`: user/admin/credentials contienen datos ficticios.
+  `testConfig(overrides?)` retorna configuración con secreto solo de pruebas;
+  `requestContext(overrides?)` genera contexto con deadline/correlación;
+  `fakeAccounts()` retorna gateway de funciones Jest sustituibles, no cuentas reales.
+- `grpc-double.ts`: ObservedCall guarda peticiones/metadata del doble.
+  `startAccountsDouble(handlers?)` inicia servidor gRPC en un puerto libre de
+  localhost, permite sobrescribir handlers para errores/timeouts y retorna
+  target/calls/close. `respond(call,callback)` devuelve una cuenta fija con nombre
+  de prueba para comprobar la proyección pública. fixturePath localiza
+  `contracts/grpc/analysis.proto`, el mismo descriptor que usa el proveedor real.
+
+Solo se importan desde pruebas. No se copian al contenedor runtime ni se habilitan
+mediante variables de producción.
