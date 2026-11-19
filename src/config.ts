@@ -1,6 +1,7 @@
+import { loadConnections, type ServiceConfig } from './connections/config';
 export const CONFIG = Symbol('CONFIG');
 
-export interface AppConfig {
+export interface AppConfig extends ServiceConfig {
   production: boolean;
   port: number;
   jwtSecret: string;
@@ -42,7 +43,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   }
   if (production && insecure) throw new Error('La conexión de cuentas en producción requiere TLS.');
   return {
-    production, port: integer(env.PORT, 3000, 1, 65535), jwtSecret: secret,
+    ...loadConnections(env, production), production, port: integer(env.PORT, 3000, 1, 65535), jwtSecret: secret,
     jwtIssuer: env.JWT_ISSUER || 'scamradar-bff', jwtAudience: env.JWT_AUDIENCE || 'scamradar-web',
     jwtTtlSeconds: integer(env.JWT_TTL_SECONDS, 900, 60, 900), allowedOrigins: origins,
     accountsProtoPath: env.ACCOUNTS_PROTO_PATH, accountsTarget: env.ACCOUNTS_GRPC_TARGET,

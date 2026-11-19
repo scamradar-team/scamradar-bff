@@ -114,3 +114,13 @@ retención, deadlines y payload/eventos. Con analysis/investigator: endpoints de
 persistencia, reintentos atómicos y aceptación REST no bloqueante.
 Para operaciones todavía propuestas no se declara compatibilidad gRPC/AMQP.
 La integración comprobada de cuentas y casos se documenta por separado.
+
+## Estado consumidor SR-T014
+
+El mapa vigente está en services.md. Reportes se consume con el paquete real
+reports.Reports, mediante NormalizeDomain/ListReportHistory, descriptor 7449a90.
+El paquete scamradar.reports.v1 de la propuesta inicial no se utiliza. Las demás
+operaciones de reportes de la tabla no corresponden a métodos consumibles actuales.
+REST sigue el contrato /v1 de investigator d6b83ca (rama de investigaciones).
+No existe aún GetInvestigation en analysis. Los bloqueos y el punto compartido
+para el adaptador AMQP están documentados; no se inventan métodos o integración.

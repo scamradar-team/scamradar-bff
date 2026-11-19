@@ -43,3 +43,8 @@ ejecutan el SDL existente. El lockfile fija las versiones. Los overrides de
 `@graphql-tools/utils` 12.0.2 y `multer` 2.5.0 incorporan correcciones de seguridad
 en dependencias transitivas; el servidor no habilita cargas de archivos.
 Repetir `npm audit --omit=dev` y `npm audit` para distinguir ejecución y pruebas.
+
+- services.md: mapa vigente de conexiones, configuración y errores de SR-T014.
+- service-contract-gaps.md: diferencias comprobadas que requieren evolución del
+  contrato del proveedor; no modifica el SDL ni implementa servidores externos.
+- service-verification.md: Docker, fuentes fijadas y primer smoke mínimo en kind.

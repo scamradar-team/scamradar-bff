@@ -24,3 +24,13 @@ Evidence y Thresholds; enums CaseStatus/RiskBand y entradas de oferta/identifica
 GetAnalysis distingue found=false de errores de propiedad. La identidad viaja
 por metadata autenticada, nunca como propietario cliente. GrpcCasesGateway usa
 este descriptor; su correspondencia pública y configuración están en docs/cases.md.
+
+## Antecedentes
+
+reports.proto es copia exacta de ScamRadar.Reports.Api/Protos/reports.proto,
+repositorio scamradar-reports, commit 7449a90108840960ee13595d548aea77ad6c17ae.
+Su paquete real es reports, servicio Reports; no publica versión de paquete.
+Incluye NormalizeDomain, GetReportDetail, ListReportHistory y ReviewAdministrative.
+El BFF solo consume las dos consultas por dominio compatibles para DomainReport.
+No renombra mensajes ni añade propietario/versión al descriptor. Las incompatibilidades
+y capacidades no utilizadas se documentan en docs/service-contract-gaps.md.

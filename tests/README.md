@@ -36,3 +36,7 @@ como código para elevar el porcentaje. No se excluye lógica propia del cálcul
 `integration/cases-real.int-spec.ts` se ejecuta con `npm run test:cases-real`
 y `compose.cases-test.yaml`: creación, consulta y aislamiento privados con
 analysis/PostgreSQL reales. Ver `docs/cases.md`.
+
+services/ cubre la coordinación de antecedentes e investigación con dobles
+identificados. test:services-real es una suite separada con procesos y bases
+reales; compose.services-test.yaml prepara su entorno. Ver docs/service-verification.md.

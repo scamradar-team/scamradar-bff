@@ -15,7 +15,9 @@
 
 La política se ejecuta en cada campo raíz del SDL, también con alias/fragments.
 createCase, case y analysis delegan al adaptador Cases descrito en cases.md.
-Reportes, seguimiento e investigaciones responden SERVICE_UNAVAILABLE tras la guarda.
+domainReports y la aceptación/reintento REST delegan a ServiceOperations.
+Seguimiento y operaciones sin contrato compatible conservan indisponibilidad
+explícita después de la guarda; ver services.md y service-contract-gaps.md.
 Restringir revisión está implementado; no se ejecutan revisiones ni servidores ajenos.
 No hay renovación/revocación de tokens o lógica de cuentas en navegador.
 

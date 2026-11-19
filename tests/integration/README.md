@@ -26,3 +26,18 @@ HTTP/gRPC y registra dos cuentas temporales; afterAll cierra el cliente de cuent
 Comprueba persistencia, recuperación del mismo análisis, aislamiento, cabeceras
 falsificadas, cero/LOW, URL ausente, entradas inválidas y rechazo de JWT inválido.
 Reutiliza las variables de prueba anteriores; no usa dobles. Ver docs/cases.md.
+
+## Coordinación de servicios reales
+
+- services-real.int-spec.ts: query(document,variables?) retorna JSON GraphQL con
+  deadline. beforeAll espera cuentas/BFF y registra una cuenta temporal; afterAll
+  cierra gRPC. Cinco tests verifican casos/evidencias, antecedentes vacíos,
+  INVALID_ARGUMENT, POST REST real rechazado por falta de persistencia y análisis
+  disponible después del fallo. No se confunde ese rechazo con investigación exitosa.
+- Reports.Dockerfile: herramienta exclusiva de verificación que compila el servicio
+  externo de reportes y su migración EF; se construye con el contexto temporal del
+  repositorio proveedor, sin editarlo. Aplica migración antes de iniciar la API.
+
+Ejecutar npm run test:services-real con el entorno de compose.services-test.yaml.
+Variables: BFF_TEST_URL, TEST_JWT_SECRET, TEST_INTERNAL_TOKEN y ACCOUNTS_TEST_TARGET.
+Versiones de origen, bases efímeras y reproducción: docs/service-verification.md.

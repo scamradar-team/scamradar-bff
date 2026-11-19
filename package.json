@@ -15,7 +15,8 @@
     "start": "node dist/server/main.js",
     "typecheck": "tsc --noEmit",
     "test:accounts-real": "jest --runInBand --testMatch '**/tests/integration/accounts-real.int-spec.ts'",
-    "test:cases-real": "jest --runInBand --testMatch '**/tests/integration/cases-real.int-spec.ts'"
+    "test:cases-real": "jest --runInBand --testMatch '**/tests/integration/cases-real.int-spec.ts'",
+    "test:services-real": "jest --runInBand --testMatch '**/tests/integration/services-real.int-spec.ts'"
   },
   "devDependencies": {
     "@types/cors": "2.8.19",

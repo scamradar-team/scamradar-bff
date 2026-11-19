@@ -57,3 +57,19 @@ no sustituye el despliegue compartido ni publica bases o gRPC al host.
 `compose.cases-browser.yaml` añade web y puertos locales para el recorrido de navegador.
 `.env.example` enumera variables; no contiene credenciales utilizables.
 Se conserva la licencia MIT y los avisos existentes.
+
+## Coordinación de servicios · SR-T014
+
+La rama feat/bff-service-orchestration añade antecedentes por dominio mediante
+reports.Reports y aceptación/reintento mediante REST de investigador, conservando
+casos/análisis y autorización existentes. No duplica reglas ni implementa AMQP.
+
+- [Mapa de conexiones](docs/services.md): operaciones, variables y errores.
+- [Contratos pendientes](docs/service-contract-gaps.md): lectura/aceptación persistida
+  de investigaciones todavía no disponibles en proveedores; la tarea no está cerrada.
+- [Verificación](docs/service-verification.md): servicios reales con Compose y
+  primer smoke mínimo en kind, reproducibles con datos temporales.
+
+compose.services-test.yaml levanta únicamente el entorno aislado de comprobación;
+deploy/smoke contiene los manifiestos mínimos de prueba. La configuración normal
+de compose.yaml transmite REPORTS_* e INVESTIGATOR_* del ejemplo de entorno.

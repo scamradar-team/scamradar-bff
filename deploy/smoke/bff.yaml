@@ -1,0 +1,56 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: scamradar-smoke
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bff
+  namespace: scamradar-smoke
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: bff}
+  template:
+    metadata:
+      labels: {app: bff}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: bff
+          image: scamradar-bff:sr-t014-smoke
+          imagePullPolicy: Never
+          env:
+            - {name: NODE_ENV, value: development}
+            - {name: ACCOUNTS_PROTO_PATH, value: /app/contracts/grpc/analysis.proto}
+            - {name: ACCOUNTS_GRPC_TARGET, value: 'analysis:50051'}
+            - {name: ACCOUNTS_ALLOW_INSECURE, value: 'true'}
+            - name: JWT_SECRET
+              valueFrom: {secretKeyRef: {name: smoke-secrets, key: jwt-secret}}
+            - name: ACCOUNTS_INTERNAL_TOKEN
+              valueFrom: {secretKeyRef: {name: smoke-secrets, key: internal-token}}
+          ports:
+            - {containerPort: 3000}
+          readinessProbe:
+            tcpSocket: {port: 3000}
+            initialDelaySeconds: 2
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 256Mi}
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bff
+  namespace: scamradar-smoke
+spec:
+  selector: {app: bff}
+  ports:
+    - {port: 3000, targetPort: 3000}
