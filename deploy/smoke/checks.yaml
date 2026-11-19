@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cases-check
+  namespace: scamradar-smoke
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 120
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: checks
+          image: scamradar-bff-checks:sr-t014-smoke
+          imagePullPolicy: Never
+          command: [npm, run, test:cases-real]
+          env:
+            - {name: NODE_OPTIONS, value: --max-old-space-size=768}
+            - {name: BFF_TEST_URL, value: 'http://bff:3000/graphql'}
+            - {name: ACCOUNTS_TEST_TARGET, value: 'analysis:50051'}
+            - name: TEST_JWT_SECRET
+              valueFrom: {secretKeyRef: {name: smoke-secrets, key: jwt-secret}}
+            - name: TEST_INTERNAL_TOKEN
+              valueFrom: {secretKeyRef: {name: smoke-secrets, key: internal-token}}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 1Gi}

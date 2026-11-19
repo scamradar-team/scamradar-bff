@@ -5,7 +5,7 @@ API Gateway y BFF desarrollado con NestJS y TypeScript.
 Expone GraphQL al frontend y coordina los servicios mediante gRPC, RabbitMQ y REST. Gestiona la autenticación de entrada y contiene la configuración común de despliegue.
 
 Estado: servidor de entrada, JWT y políticas de acceso implementados y verificados
-contra el servicio real AccountService de analysis en Docker con datos de prueba.
+contra los servicios reales AccountService y Cases de analysis en Docker con datos de prueba.
 
 ## Contrato de entrada
 
@@ -16,6 +16,7 @@ contra el servicio real AccountService de analysis en Docker con datos de prueba
 - [Autenticación y configuración](docs/authentication.md): ejecución de SR-T007 y límites comprobados.
 - [Puerto de cuentas](docs/accounts-gateway.md): adaptador al contrato integrado de analysis.
 - [Verificación real](docs/accounts-verification.md): reproducción del recorrido con PostgreSQL.
+- [Casos y operaciones consumidas](docs/cases.md): cliente Cases, flujo Apollo y verificación reproducible.
 - [Pruebas](tests/README.md): contrato, HTTP y gRPC con dobles identificados.
 
 Validación reproducible: `docker build --target validation -t scamradar-bff-validation .`.
@@ -38,7 +39,8 @@ URL GraphQL del frontend. El puerto interno del contenedor permanece en 3000.
 arranca, pero registro/inicio devuelven `SERVICE_UNAVAILABLE`; no hay cuentas ficticias.
 Los detalles para montar el contrato externo y TLS están en `docs/accounts-gateway.md`.
 El contrato integrado ya se incluye en `/app/contracts/grpc/analysis.proto`.
-El frontend existente no necesita cambios para consumir login/register.
+El cliente Cases reutiliza ese destino, credencial y transporte. Su descriptor
+se incluye en `/app/contracts/grpc/cases.proto`. Ver `docs/cases.md` para el recorrido web.
 
 En desarrollo local sin contenedores: `npm run build` y
 `node --env-file=.env dist/server/main.js`. En producción terminar TLS en el
@@ -51,5 +53,23 @@ ingreso, definir orígenes HTTPS y configurar TLS/credencial interna para cuenta
 `compose.yaml` arranca únicamente el BFF, con montajes de solo lectura y sin bases.
 `compose.accounts-test.yaml` levanta únicamente el entorno aislado de verificación;
 no sustituye el despliegue compartido ni publica bases o gRPC al host.
+`compose.cases-test.yaml` verifica creación y consulta real;
+`compose.cases-browser.yaml` añade web y puertos locales para el recorrido de navegador.
 `.env.example` enumera variables; no contiene credenciales utilizables.
 Se conserva la licencia MIT y los avisos existentes.
+
+## Coordinación de servicios · SR-T014
+
+La rama feat/bff-service-orchestration añade antecedentes por dominio mediante
+reports.Reports y aceptación/reintento mediante REST de investigador, conservando
+casos/análisis y autorización existentes. No duplica reglas ni implementa AMQP.
+
+- [Mapa de conexiones](docs/services.md): operaciones, variables y errores.
+- [Contratos pendientes](docs/service-contract-gaps.md): lectura/aceptación persistida
+  de investigaciones todavía no disponibles en proveedores; la tarea no está cerrada.
+- [Verificación](docs/service-verification.md): servicios reales con Compose y
+  primer smoke mínimo en kind, reproducibles con datos temporales.
+
+compose.services-test.yaml levanta únicamente el entorno aislado de comprobación;
+deploy/smoke contiene los manifiestos mínimos de prueba. La configuración normal
+de compose.yaml transmite REPORTS_* e INVESTIGATOR_* del ejemplo de entorno.

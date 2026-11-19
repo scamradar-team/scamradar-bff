@@ -13,3 +13,16 @@
 
 Solo se importan desde pruebas. No se copian al contenedor runtime ni se habilitan
 mediante variables de producción.
+
+- `cases-fixtures.ts`: caseFixture/analysisFixture son respuestas ficticias con
+  cero/LOW; fakeCases() retorna métodos Jest inyectables de CasesGateway.
+- `cases-grpc-double.ts`: startCasesDouble(handlers?) retorna target, calls y
+  close() del servidor doble; usa cases.proto real y registra metadata recibida.
+  Los handlers opcionales reciben llamada/callback para respuestas y fallos controlados.
+
+- services-fixtures.ts: pendingInvestigation es un trabajo ficticio;
+  privateContext() retorna identidad de pruebas; fakeServices() retorna puertos
+  Jest para reportes y REST. No persisten trabajos ni prueban servicios reales.
+- reports-double.ts: startReportsDouble(handlers?) levanta gRPC localhost con el
+  descriptor real y datos ficticios, registra method/request/metadata y retorna
+  target/calls/close. Los handlers reciben llamada/callback para simular fallos.

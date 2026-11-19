@@ -12,6 +12,7 @@ No implementa cuentas, hashes, persistencia, puntuación o moderación de report
 - `authentication.md`: flujo ejecutable, configuración, cuotas y estado de SR-T007.
 - `accounts-gateway.md`: puerto consumidor de cuentas y límites de la evidencia gRPC.
 - `accounts-verification.md`: prueba reproducible con el proveedor real y PostgreSQL.
+- `cases.md`: operaciones consumidas, cliente Cases y recorrido real de creación/consulta.
 
 El BFF adapta datos, verifica JWT, aplica autorización de entrada y delega.
 Analysis administra cuentas, casos, reglas e investigaciones persistidas.
@@ -32,7 +33,7 @@ se verifican con aserciones, no se computan como lógica ejecutable.
 
 El artefacto compartible es `dist/schema.graphql`, generado localmente, junto con
 `contracts/` y esta documentación. No se ha publicado ni enviado a terceros.
-Antes de implementar adaptadores se deben resolver los acuerdos enumerados en
+Para los adaptadores todavía pendientes se deben resolver los acuerdos enumerados en
 `integration.md`; no constituyen bloqueos para validar este contrato de entrada.
 
 ## Dependencias
@@ -42,3 +43,8 @@ ejecutan el SDL existente. El lockfile fija las versiones. Los overrides de
 `@graphql-tools/utils` 12.0.2 y `multer` 2.5.0 incorporan correcciones de seguridad
 en dependencias transitivas; el servidor no habilita cargas de archivos.
 Repetir `npm audit --omit=dev` y `npm audit` para distinguir ejecución y pruebas.
+
+- services.md: mapa vigente de conexiones, configuración y errores de SR-T014.
+- service-contract-gaps.md: diferencias comprobadas que requieren evolución del
+  contrato del proveedor; no modifica el SDL ni implementa servidores externos.
+- service-verification.md: Docker, fuentes fijadas y primer smoke mínimo en kind.

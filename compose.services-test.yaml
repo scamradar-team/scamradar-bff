@@ -1,0 +1,82 @@
+services:
+  database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: analysis_check
+      POSTGRES_USER: verification
+      POSTGRES_PASSWORD: ${TEST_DATABASE_PASSWORD:?Configura una clave temporal}
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U verification -d analysis_check]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  analysis:
+    build:
+      context: ${ANALYSIS_BUILD_CONTEXT:?Indica la copia de analysis}
+    environment:
+      DATABASE_URL: postgresql+psycopg2://verification:${TEST_DATABASE_PASSWORD}@database:5432/analysis_check
+      INTERNAL_AUTH_TOKEN: ${TEST_INTERNAL_TOKEN:?Configura una credencial temporal}
+      GRPC_PORT: 50051
+    depends_on:
+      database: {condition: service_healthy}
+  reports-database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: reports_check
+      POSTGRES_USER: verification
+      POSTGRES_PASSWORD: ${TEST_DATABASE_PASSWORD}
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U verification -d reports_check]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  reports:
+    build:
+      context: ${REPORTS_BUILD_CONTEXT:?Indica la copia de reports}
+      dockerfile: ${REPORTS_TEST_DOCKERFILE:?Indica tests/integration/Reports.Dockerfile del BFF}
+    environment:
+      ASPNETCORE_URLS: http://0.0.0.0:8080
+      POSTGRES_HOST: reports-database
+      POSTGRES_DB: reports_check
+      POSTGRES_USER: verification
+      POSTGRES_PASSWORD: ${TEST_DATABASE_PASSWORD}
+    depends_on:
+      reports-database: {condition: service_healthy}
+  investigator:
+    build:
+      context: ${INVESTIGATOR_BUILD_CONTEXT:?Indica la copia de investigator}
+    environment:
+      MCP_INTERNAL_TOKEN: ${TEST_INTERNAL_TOKEN}
+      BFF_INTERNAL_TOKEN: ${TEST_INTERNAL_TOKEN}
+  bff:
+    build:
+      context: .
+      target: runtime
+    environment:
+      NODE_ENV: development
+      JWT_SECRET: ${TEST_JWT_SECRET:?Configura una clave temporal}
+      ACCOUNTS_PROTO_PATH: /app/contracts/grpc/analysis.proto
+      ACCOUNTS_GRPC_TARGET: analysis:50051
+      ACCOUNTS_INTERNAL_TOKEN: ${TEST_INTERNAL_TOKEN}
+      ACCOUNTS_ALLOW_INSECURE: "true"
+      REPORTS_GRPC_TARGET: reports:8080
+      REPORTS_INTERNAL_TOKEN: ${TEST_INTERNAL_TOKEN}
+      REPORTS_ALLOW_INSECURE: "true"
+      INVESTIGATOR_URL: http://investigator:8000
+      INVESTIGATOR_INTERNAL_TOKEN: ${TEST_INTERNAL_TOKEN}
+    depends_on: [analysis, reports, investigator]
+  checks:
+    build:
+      context: .
+      target: validation
+    command: [npm, run, test:services-real]
+    environment:
+      BFF_TEST_URL: http://bff:3000/graphql
+      TEST_JWT_SECRET: ${TEST_JWT_SECRET}
+      TEST_INTERNAL_TOKEN: ${TEST_INTERNAL_TOKEN}
+      ACCOUNTS_TEST_TARGET: analysis:50051
+    depends_on: [bff]
+networks:
+  default: {internal: true}

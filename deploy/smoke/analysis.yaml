@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analysis
+  namespace: scamradar-smoke
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: analysis}
+  template:
+    metadata:
+      labels: {app: analysis}
+    spec:
+      containers:
+        - name: database
+          image: postgres:16-alpine
+          env:
+            - {name: POSTGRES_DB, value: analysis_check}
+            - {name: POSTGRES_USER, value: verification}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: smoke-secrets, key: database-password}}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 256Mi}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+          readinessProbe:
+            exec:
+              command: [pg_isready, -U, verification, -d, analysis_check]
+            initialDelaySeconds: 3
+            periodSeconds: 2
+        - name: analysis
+          image: scamradar-analysis:sr-t014-smoke
+          imagePullPolicy: Never
+          command: [sh, -c]
+          args:
+            - "until alembic upgrade head; do sleep 2; done; exec python -m app.grpc.server"
+          env:
+            - name: DATABASE_PASSWORD
+              valueFrom: {secretKeyRef: {name: smoke-secrets, key: database-password}}
+            - name: DATABASE_URL
+              value: postgresql+psycopg2://verification:$(DATABASE_PASSWORD)@127.0.0.1:5432/analysis_check
+            - name: INTERNAL_AUTH_TOKEN
+              valueFrom: {secretKeyRef: {name: smoke-secrets, key: internal-token}}
+          ports:
+            - {containerPort: 50051}
+          readinessProbe:
+            tcpSocket: {port: 50051}
+            initialDelaySeconds: 3
+            periodSeconds: 2
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: analysis
+  namespace: scamradar-smoke
+spec:
+  selector: {app: analysis}
+  ports:
+    - {port: 50051, targetPort: 50051}

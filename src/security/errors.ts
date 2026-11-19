@@ -1,6 +1,7 @@
 import { GraphQLError, type GraphQLFormattedError } from 'graphql';
 
 const messages = {
+  CONFLICT: 'El estado o la clave de la solicitud entra en conflicto.',
   BAD_USER_INPUT: 'Revisa los datos ingresados.',
   UNAUTHENTICATED: 'Las credenciales o la sesión no son válidas.',
   FORBIDDEN: 'No tienes permiso para esta operación.',
