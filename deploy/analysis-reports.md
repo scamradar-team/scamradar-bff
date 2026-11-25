@@ -28,13 +28,15 @@ plantilla; revisar sus destinos y parámetros para el entorno.
 | Componente | ConfigMap: claves exactas | Secret: claves exactas |
 | --- | --- | --- |
 | analysis | `GRPC_PORT`, `REPORTS_GRPC_TARGET`, `TRACKING_EXCHANGE`, `OUTBOX_POLL_INTERVAL_SECONDS`, `OUTBOX_BATCH_SIZE` | `DATABASE_URL`, `INTERNAL_AUTH_TOKEN` |
-| reports | `ASPNETCORE_URLS`, `POSTGRES_HOST`, `POSTGRES_DB`, `POSTGRES_USER` | `POSTGRES_PASSWORD` |
+| reports | `ASPNETCORE_URLS`, `POSTGRES_HOST`, `POSTGRES_PORT` | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` |
 
 `DATABASE_URL` debe contener la cadena de conexión completa, incluidas las
 credenciales, por lo que pertenece al Secret y no al ConfigMap. Configurar allí
 `INTERNAL_AUTH_TOKEN` con el token interno que valida el servicio analysis.
-El Secret de reports debe proporcionar la contraseña para `POSTGRES_USER`.
-No guardar valores reales de Secrets en el repositorio.
+El Secret de reports proporciona usuario, base y contraseña; el ConfigMap define
+el host `postgres-reports` y el puerto `5432`. No guardar valores reales de Secrets
+en el repositorio. La guía de [PostgreSQL privado](postgres-private.md) documenta
+PVC, políticas de red, migraciones y persistencia.
 
 ## Aplicación
 
@@ -51,4 +53,5 @@ kubectl apply -f deploy/reports/deployment.yaml
 ```
 
 Los Secrets deben crearse por el mecanismo de gestión de secretos del entorno
-antes de aplicar los Deployments; no se distribuyen manifiestos Secret de ejemplo.
+antes de aplicar los Deployments. `postgres/secrets.example.yaml` contiene solo
+marcadores `CHANGE_ME_*`; no lo apliques directamente.
