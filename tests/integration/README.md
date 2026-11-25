@@ -29,15 +29,20 @@ Reutiliza las variables de prueba anteriores; no usa dobles. Ver docs/cases.md.
 
 ## Coordinación de servicios reales
 
-- services-real.int-spec.ts: query(document,variables?) retorna JSON GraphQL con
-  deadline. beforeAll espera cuentas/BFF y registra una cuenta temporal; afterAll
-  cierra gRPC. Cinco tests verifican casos/evidencias, antecedentes vacíos,
-  INVALID_ARGUMENT, POST REST real rechazado por falta de persistencia y análisis
-  disponible después del fallo. No se confunde ese rechazo con investigación exitosa.
-- Reports.Dockerfile: herramienta exclusiva de verificación que compila el servicio
-  externo de reportes y su migración EF; se construye con el contexto temporal del
-  repositorio proveedor, sin editarlo. Aplica migración antes de iniciar la API.
+- `services-real.int-spec.ts`: registra dos cuentas, crea un caso, consulta antecedentes,
+  acepta una investigación por REST y recupera RUNNING/COMPLETED/FAILED por GraphQL/gRPC.
+  Comprueba propiedad, informe persistido, fechas estables y reintento idempotente; un fallo
+  controlado del proveedor no impide consultar el análisis por reglas.
+- `service-helpers.ts`: query(document,variables,token) realiza HTTP con timeout;
+  register() crea una sesión temporal; waitReady() espera al BFF y waitJob(id,token,status)
+  consulta estados con plazo acotado. jobFields es la selección pública del informe.
+- `investigator_app.py`: arranca la aplicación real del proveedor con PolicyProvider,
+  un modelo simulado identificado. control_provider() lee marcadores temporales para
+  pausar o fallar el modelo. No sustituye gateways, servidor MCP ni persistencia.
+- `Reports.Dockerfile`: compila el servicio real de reportes; ejecuta --migrate-only contra
+  PostgreSQL antes de iniciar la API. No necesita credenciales durante la compilación.
 
-Ejecutar npm run test:services-real con el entorno de compose.services-test.yaml.
-Variables: BFF_TEST_URL, TEST_JWT_SECRET, TEST_INTERNAL_TOKEN y ACCOUNTS_TEST_TARGET.
-Versiones de origen, bases efímeras y reproducción: docs/service-verification.md.
+Ejecutar npm run test:services-real con compose.services-test.yaml. TEST_CONTROL_PATH apunta
+al directorio temporal compartido con checks; se monta de solo lectura en investigador.
+BFF_TEST_URL y las credenciales de prueba se inyectan por Compose. La red es interna, las
+bases son efímeras y el proveedor simulado no consume cuota. Ver docs/service-verification.md.

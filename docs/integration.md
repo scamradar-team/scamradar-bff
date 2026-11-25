@@ -14,8 +14,9 @@ definidos en `authorization.md`. No es un argumento público. Acceso anónimo a
 cuentas lleva solo `correlationId` e identidad autenticada del BFF.
 Paquete de cuentas: `scamradar.analysis.v1`, servicio AccountService.
 Cases.CreateCase/GetCase/GetAnalysis consumen scamradar.cases.v1 del commit
-7853e52 de analysis, ver cases.md. Las demás operaciones de la tabla conservan
-su carácter de propuesta; no acreditan compatibilidad automática.
+ada5c79 de analysis, ver cases.md. domainReports usa NormalizeDomain/ListReportHistory;
+investigation usa GetInvestigationJob. Las operaciones todavía sin adaptador conservan
+su carácter de propuesta; el mapa ejecutable está en services.md.
 
 | GraphQL v1 | Destino / operación (estado indicado arriba) | Entrada o adaptación mínima |
 | --- | --- | --- |
@@ -26,7 +27,7 @@ su carácter de propuesta; no acreditan compatibilidad automática.
 | `cases` | gRPC Cases.ListCases | page + contexto; filtrar por sujeto |
 | `case` | gRPC Cases.GetCase | id + contexto |
 | `analysis` | gRPC Cases.GetAnalysis | caseId + contexto; ausencia válida distinta de NOT_FOUND |
-| `domainReports` | gRPC Reports.FindDomainReports | dominio, page + contexto; proyección mínima por estado |
+| `domainReports` | gRPC Reports.NormalizeDomain + ListReportHistory | dominio, page + contexto; proyección mínima por estado |
 | `report` | gRPC Reports.GetReport | id + contexto; autor o ADMIN |
 | `pendingReports` | gRPC Reports.ListPendingReports | page + contexto ADMIN |
 | `createReport` | gRPC Reports.CreateReport | entrada + contexto; autor/estado asignados en reports |
@@ -36,7 +37,7 @@ su carácter de propuesta; no acreditan compatibilidad automática.
 | `unfollowDomain` | AMQP UnfollowDomain | dominio + contexto |
 | `notifications` | AMQP ListNotifications | page + contexto |
 | `markNotificationRead` | AMQP MarkNotificationRead | notificationId + contexto |
-| `investigation` | gRPC Cases.GetInvestigation | id + contexto; persistencia en analysis |
+| `investigation` | gRPC Cases.GetInvestigationJob | id + contexto; persistencia en analysis |
 | `startInvestigation` | REST POST /v1/investigations | caseId, idempotencyKey + contexto |
 | `retryInvestigation` | REST POST /v1/investigations/{id}/retry | idempotencyKey + contexto |
 

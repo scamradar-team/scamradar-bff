@@ -34,7 +34,7 @@ test('sin sesión, entrada inválida o deadline vencido no consulta datos', asyn
   await expect(gateway.list('', {}, context)).rejects.toHaveProperty('extensions.code', 'BAD_USER_INPUT');
   await expect(gateway.list('example.test', {}, { ...context, deadline: 0 })).rejects.toHaveProperty('extensions.code', 'TIMEOUT');
 });
-test.each([[status.INVALID_ARGUMENT, 'BAD_USER_INPUT'], [status.NOT_FOUND, 'NOT_FOUND'], [status.PERMISSION_DENIED, 'INTERNAL_ERROR'],
+test.each([[status.INVALID_ARGUMENT, 'BAD_USER_INPUT'], [status.NOT_FOUND, 'NOT_FOUND'], [status.PERMISSION_DENIED, 'NOT_FOUND'],
   [status.ABORTED, 'CONFLICT'], [status.ALREADY_EXISTS, 'CONFLICT'], [status.UNAVAILABLE, 'SERVICE_UNAVAILABLE'],
   [status.UNIMPLEMENTED, 'SERVICE_UNAVAILABLE'], [status.UNAUTHENTICATED, 'UNAUTHENTICATED'], [status.DEADLINE_EXCEEDED, 'TIMEOUT']])
   ('sanea el código gRPC %s', async (code, expected) => {

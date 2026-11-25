@@ -1,18 +1,19 @@
-# Entrada REST de investigaciones
+# Coordinación de investigaciones
 
-- `validation.ts`: InvestigationInput contiene ID y clave de idempotencia.
-  investigationInput(value,retry) valida campos exactos y longitudes; no permite
-  identidad cliente. Investigation define la respuesta pública. mapInvestigation(value)
-  valida estado, intento, fechas presentes, fallo/informe coherentes y proyecta el
-  informe sin propiedades extras. No genera contenido ni evidencias.
-- `rest.gateway.ts`: InvestigatorGateway.submit(input,retry,context) define la
-  aceptación. UnavailableInvestigatorGateway falla SERVICE_UNAVAILABLE.
-  RestInvestigatorGateway(endpoint,fetcher?) envía POST fijo a /v1/investigations
-  o /{id}/retry con identidad verificada y token interno distinto del JWT público.
-  Exige 202/JSON, ID/caso coincidentes y respuesta <=64 KiB; bloquea redirecciones,
-  cancela en <=5 s o presupuesto restante y sanea códigos. No reintenta mutaciones.
+- `validation.ts`: InvestigationInput, Investigation y el informe público. investigationId(value)
+  e investigationInput(value,retry) validan identificadores y claves sin aceptar propietario.
+  mapInvestigation(value) exige estados, intentos, fechas UTC coherentes e informe/fallo
+  compatibles; proyecta únicamente los campos públicos y limita listas y textos.
+- `rest.gateway.ts`: InvestigatorGateway.submit(input,retry,context) acepta o reintenta con
+  POST al origen fijo configurado. RestInvestigatorGateway envía identidad verificada y Bearer
+  interno, exige 202 JSON de hasta 64 KiB, bloquea redirecciones y cancela al vencer el plazo
+  de 5 s o el presupuesto restante. No reintenta automáticamente mutaciones.
+- `grpc.gateway.ts`: InvestigationReader.get(id,context) consulta GetInvestigationJob en
+  análisis con identidad y credencial interna. GrpcInvestigationReader verifica correspondencia
+  de ID, tipo de trabajo, intentos, JSON de hasta 64 KiB y fechas persistidas. PENDING proyecta
+  el siguiente intento; los demás estados, el intento actual. close() cierra su conexión.
+- UnavailableInvestigatorGateway y UnavailableInvestigationReader responden
+  SERVICE_UNAVAILABLE cuando no hay destino configurado.
 
-El servicio conserva propiedad, idempotencia, ejecución y persistencia en analysis.
-El BFF no tiene cola ni almacenamiento de investigaciones. GetInvestigation aún
-no existe en cases.proto: la consulta GraphQL falla cerrada; no consulta memoria
-ni inventa un endpoint REST de lectura. Ver docs/service-contract-gaps.md.
+ServiceOperations conecta estos puertos con GraphQL. Análisis conserva propiedad, estados,
+claves, fechas e informes; el BFF no guarda un estado alternativo ni genera evidencia.
