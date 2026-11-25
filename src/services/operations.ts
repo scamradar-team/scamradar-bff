@@ -5,26 +5,34 @@ import { PublicError } from '../security/errors';
 import { GrpcReportsGateway, UnavailableReportsGateway, type ReportsGateway } from '../reports/reports.gateway';
 import { RestInvestigatorGateway, UnavailableInvestigatorGateway, type InvestigatorGateway } from '../investigations/rest.gateway';
 import { investigationInput } from '../investigations/validation';
+import { GrpcInvestigationReader, UnavailableInvestigationReader,
+  type InvestigationReader } from '../investigations/grpc.gateway';
 
 export const SERVICE_GATEWAYS = Symbol('SERVICE_GATEWAYS');
-export interface ServiceGateways { reports: ReportsGateway; investigator: InvestigatorGateway }
+export interface ServiceGateways {
+  reports: ReportsGateway; investigator: InvestigatorGateway; investigations: InvestigationReader;
+}
 export function createServiceGateways(config: AppConfig): ServiceGateways {
   return {
     reports: config.reports ? new GrpcReportsGateway(config.reports, config.jwtSecret) : new UnavailableReportsGateway(),
     investigator: config.investigator ? new RestInvestigatorGateway(config.investigator) : new UnavailableInvestigatorGateway(),
+    investigations: config.accountsTarget && config.accountsToken
+      ? new GrpcInvestigationReader({ target: config.accountsTarget, token: config.accountsToken, caPath: config.accountsCaPath })
+      : new UnavailableInvestigationReader(),
   };
 }
 @Injectable()
 export class ServiceOperations {
   constructor(@Inject(SERVICE_GATEWAYS) private readonly gateways: ServiceGateways) {}
-  execute(operation: string, args: { input?: unknown; domain?: unknown; page?: unknown }, context: RequestContext) {
+  execute(operation: string, args: { input?: unknown; id?: unknown; domain?: unknown; page?: unknown }, context: RequestContext) {
     if (!context.identity) throw new PublicError('UNAUTHENTICATED');
     if (operation === 'domainReports') return this.gateways.reports.list(args.domain, args.page, context);
+    if (operation === 'investigation') return this.gateways.investigations.get(args.id, context);
     if (operation === 'startInvestigation' || operation === 'retryInvestigation') {
       const retry = operation === 'retryInvestigation';
       return this.gateways.investigator.submit(investigationInput(args.input, retry), retry, context);
     }
     throw new PublicError('SERVICE_UNAVAILABLE');
   }
-  close(): void { this.gateways.reports.close?.(); }
+  close(): void { this.gateways.reports.close?.(); this.gateways.investigations.close?.(); }
 }

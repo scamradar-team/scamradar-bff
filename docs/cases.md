@@ -37,7 +37,7 @@ band, rulesVersion y descripciones recibidos. Cero no certifica seguridad.
 
 ## Contrato y conexión
 
-contracts/grpc/cases.proto reproduce el contrato de analysis del commit 7853e52,
+contracts/grpc/cases.proto reproduce el contrato de analysis del commit ada5c79,
 paquete scamradar.cases.v1, servicio Cases. Correspondencia:
 
 | GraphQL | gRPC | Adaptación |

@@ -62,3 +62,13 @@ test('un fallo del modelo conserva estado FAILED y permite consultar el análisi
   expect(result.body.data.startInvestigation).toEqual({ status: 'FAILED', failureCode: 'PROVIDER_UNAVAILABLE', report: null });
   expect((await send('{analysis(caseId:"case-test"){score}}')).body.data.analysis.score).toBe(0);
 });
+
+
+test('la consulta de investigación usa únicamente identidad verificada e ID', async () => {
+  const { send, services } = await setup();
+  const result = await send('{investigation(id:"job-test"){id status createdAt report{summary}}}');
+  expect(result.body.errors).toBeUndefined();
+  expect(result.body.data.investigation.status).toBe('PENDING');
+  expect(services.investigations.get).toHaveBeenCalledWith('job-test',
+    expect.objectContaining({ identity: expect.objectContaining({ subjectId: user.id, role: 'USER' }) }));
+});

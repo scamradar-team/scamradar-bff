@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reports
+  namespace: scamradar-smoke
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: reports}
+  template:
+    metadata:
+      labels: {app: reports}
+    spec:
+      containers:
+        - name: database
+          image: postgres:16-alpine
+          env:
+            - {name: POSTGRES_DB, value: reports_check}
+            - {name: POSTGRES_USER, value: verification}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: smoke-secrets, key: database-password}}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+          readinessProbe:
+            exec:
+              command: [pg_isready, -U, verification, -d, reports_check]
+            initialDelaySeconds: 3
+            periodSeconds: 2
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {cpu: "1", memory: 256Mi}
+        - name: reports
+          image: scamradar-reports:sr-t014-smoke
+          imagePullPolicy: Never
+          env:
+            - {name: ASPNETCORE_URLS, value: 'http://0.0.0.0:8080'}
+            - {name: POSTGRES_HOST, value: '127.0.0.1'}
+            - {name: POSTGRES_DB, value: reports_check}
+            - {name: POSTGRES_USER, value: verification}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: smoke-secrets, key: database-password}}
+          ports:
+            - {containerPort: 8080}
+          readinessProbe:
+            tcpSocket: {port: 8080}
+            initialDelaySeconds: 3
+            periodSeconds: 2
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: reports
+  namespace: scamradar-smoke
+spec:
+  selector: {app: reports}
+  ports:
+    - {port: 8080, targetPort: 8080}

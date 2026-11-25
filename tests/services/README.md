@@ -14,3 +14,7 @@ Callbacks de Jest reciben fixtures y realizan aserciones. No se exportan servici
 Ejecutar npm run validate o el target Docker validation. Los dobles no demuestran
 integración con proveedores. La comprobación de servicios reales está separada en
 tests/integration/services-real.int-spec.ts y compose.services-test.yaml.
+
+- `investigation-read.test.ts`: transporta consultas al doble gRPC de Cases. Comprueba
+  metadata, ID, estados, fechas persistidas, intento siguiente, JSON/bytes UTF-8, permisos,
+  deadlines y respuestas inválidas sin fabricar informes.

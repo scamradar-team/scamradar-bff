@@ -13,6 +13,7 @@ export function privateContext() {
 export function fakeServices(): ServiceGateways {
   return {
     reports: { list: jest.fn<ServiceGateways['reports']['list']>().mockResolvedValue({ nodes: [], pageInfo: { endCursor: null, hasNextPage: false } }) },
+    investigations: { get: jest.fn<ServiceGateways['investigations']['get']>().mockResolvedValue(pendingInvestigation) },
     investigator: { submit: jest.fn<ServiceGateways['investigator']['submit']>().mockResolvedValue(pendingInvestigation) },
   };
 }

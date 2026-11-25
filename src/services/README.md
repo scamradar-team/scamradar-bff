@@ -2,13 +2,13 @@
 
 `operations.ts` contiene:
 
-- ServiceGateways: puertos reports/investigator; SERVICE_GATEWAYS es el token Nest.
+- ServiceGateways: puertos reports/investigator/investigations; SERVICE_GATEWAYS es el token Nest.
 - createServiceGateways(config): construye clientes reales para conexiones
   configuradas; en ausencia de destino utiliza adaptadores explícitos de indisponibilidad.
 - ServiceOperations.execute(operation,args,context): exige identidad y delega
-  domainReports/startInvestigation/retryInvestigation. Cualquier operación sin
-  contrato implementado responde SERVICE_UNAVAILABLE, incluida investigation.
-- ServiceOperations.close(): cierra el cliente gRPC de reportes.
+  domainReports/startInvestigation/retryInvestigation e investigation(id). Una operación
+  sin contrato implementado responde SERVICE_UNAVAILABLE.
+- ServiceOperations.close(): cierra los clientes gRPC de reportes y lectura de investigaciones.
 
 AppModule registra los puertos y GraphQL aplica AccessGuard antes de delegar.
 createApplication permite inyectar puertos dobles solo en pruebas. Fallos de estos

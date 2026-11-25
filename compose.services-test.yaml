@@ -18,8 +18,16 @@ services:
       DATABASE_URL: postgresql+psycopg2://verification:${TEST_DATABASE_PASSWORD}@database:5432/analysis_check
       INTERNAL_AUTH_TOKEN: ${TEST_INTERNAL_TOKEN:?Configura una credencial temporal}
       GRPC_PORT: 50051
+      REPORTS_GRPC_TARGET: reports:8080
+      RABBITMQ_URL: amqp://verification:${TEST_INTERNAL_TOKEN}@rabbitmq:5672/%2F
+    healthcheck:
+      test: [CMD, python, -c, "import socket; socket.create_connection(('127.0.0.1',50051),2).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
     depends_on:
       database: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
   reports-database:
     image: postgres:16-alpine
     environment:
@@ -42,12 +50,38 @@ services:
       POSTGRES_DB: reports_check
       POSTGRES_USER: verification
       POSTGRES_PASSWORD: ${TEST_DATABASE_PASSWORD}
+    healthcheck:
+      test: [CMD, bash, -c, "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
     depends_on:
       reports-database: {condition: service_healthy}
+  rabbitmq:
+    image: rabbitmq:3.13-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: verification
+      RABBITMQ_DEFAULT_PASS: ${TEST_INTERNAL_TOKEN}
+    tmpfs: [/var/lib/rabbitmq]
+    healthcheck:
+      test: [CMD, rabbitmq-diagnostics, -q, ping]
+      interval: 3s
+      timeout: 5s
+      retries: 30
   investigator:
     build:
       context: ${INVESTIGATOR_BUILD_CONTEXT:?Indica la copia de investigator}
+    command: [python, /audit/investigator_app.py]
+    volumes:
+      - ./tests/integration/investigator_app.py:/audit/investigator_app.py:ro
+      - ${INVESTIGATOR_BUILD_CONTEXT}/tests:/provider-tests/tests:ro
+      - ${TEST_CONTROL_PATH:?Indica carpeta temporal de control}:/control:ro
     environment:
+      PYTHONPATH: /app:/provider-tests
+      ANALYSIS_GRPC_TARGET: analysis:50051
+      ANALYSIS_INTERNAL_TOKEN: ${TEST_INTERNAL_TOKEN}
+      REPORTS_GRPC_TARGET: reports:8080
+      MCP_SERVER_URL: http://127.0.0.1:8000/mcp/
       MCP_INTERNAL_TOKEN: ${TEST_INTERNAL_TOKEN}
       BFF_INTERNAL_TOKEN: ${TEST_INTERNAL_TOKEN}
   bff:
@@ -66,12 +100,17 @@ services:
       REPORTS_ALLOW_INSECURE: "true"
       INVESTIGATOR_URL: http://investigator:8000
       INVESTIGATOR_INTERNAL_TOKEN: ${TEST_INTERNAL_TOKEN}
-    depends_on: [analysis, reports, investigator]
+    depends_on:
+      analysis: {condition: service_healthy}
+      reports: {condition: service_healthy}
+      investigator: {condition: service_healthy}
   checks:
     build:
       context: .
       target: validation
     command: [npm, run, test:services-real]
+    volumes:
+      - ${TEST_CONTROL_PATH}:/control
     environment:
       BFF_TEST_URL: http://bff:3000/graphql
       TEST_JWT_SECRET: ${TEST_JWT_SECRET}

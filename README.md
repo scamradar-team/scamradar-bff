@@ -60,16 +60,15 @@ Se conserva la licencia MIT y los avisos existentes.
 
 ## Coordinación de servicios · SR-T014
 
-La rama feat/bff-service-orchestration añade antecedentes por dominio mediante
-reports.Reports y aceptación/reintento mediante REST de investigador, conservando
-casos/análisis y autorización existentes. No duplica reglas ni implementa AMQP.
+El BFF consulta casos, evidencias, antecedentes e investigaciones persistidas mediante
+gRPC y acepta investigaciones/reintentos mediante REST. Propaga identidad verificada,
+limita tiempos y sanea errores de los servicios.
 
 - [Mapa de conexiones](docs/services.md): operaciones, variables y errores.
-- [Contratos pendientes](docs/service-contract-gaps.md): lectura/aceptación persistida
-  de investigaciones todavía no disponibles en proveedores; la tarea no está cerrada.
-- [Verificación](docs/service-verification.md): servicios reales con Compose y
-  primer smoke mínimo en kind, reproducibles con datos temporales.
+- [Compatibilidad](docs/service-contract-gaps.md): contratos disponibles y puntos de extensión.
+- [Verificación](docs/service-verification.md): pruebas Docker con servicios reales y
+  smoke mínimo en kind, reproducibles con datos temporales.
 
-compose.services-test.yaml levanta únicamente el entorno aislado de comprobación;
-deploy/smoke contiene los manifiestos mínimos de prueba. La configuración normal
-de compose.yaml transmite REPORTS_* e INVESTIGATOR_* del ejemplo de entorno.
+compose.services-test.yaml prepara un entorno aislado con bases efímeras y proveedor
+simulado identificado. deploy/smoke contiene los manifiestos de la prueba mínima.
+La configuración normal de compose.yaml transmite REPORTS_* e INVESTIGATOR_*.

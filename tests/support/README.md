@@ -26,3 +26,9 @@ mediante variables de producción.
 - reports-double.ts: startReportsDouble(handlers?) levanta gRPC localhost con el
   descriptor real y datos ficticios, registra method/request/metadata y retorna
   target/calls/close. Los handlers reciben llamada/callback para simular fallos.
+
+- `investigations-double.ts`: pendingJob es un trabajo sintético; startInvestigationDouble(handler?)
+  registra GetInvestigationJob usando el descriptor versionado, conserva llamadas/metadata
+  y retorna target y close(). Es un servidor de prueba, no persistencia real.
+- `services-fixtures.ts`: fakeServices() incluye el puerto de lectura de investigaciones;
+  privateContext() construye identidad de prueba y pendingInvestigation es una respuesta sintética.
