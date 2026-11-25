@@ -1,0 +1,33 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: analysis-migrate
+  namespace: scamradar
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        app: analysis-migrate
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: alembic
+          image: scamradar-analysis:latest
+          imagePullPolicy: IfNotPresent
+          command: [alembic]
+          args: [upgrade, head]
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: scamradar-analysis-secrets
+                  key: DATABASE_URL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

@@ -5,6 +5,5 @@ metadata:
   namespace: scamradar
 data:
   ASPNETCORE_URLS: "http://0.0.0.0:8080"
-  POSTGRES_HOST: "postgres"
-  POSTGRES_DB: "reports"
-  POSTGRES_USER: "reports"
+  POSTGRES_HOST: "postgres-reports"
+  POSTGRES_PORT: "5432"
