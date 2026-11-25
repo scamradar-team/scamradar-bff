@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: scamradar-analysis-config
+  namespace: scamradar
+data:
+  GRPC_PORT: "50051"
+  REPORTS_GRPC_TARGET: "scamradar-reports:8080"
+  TRACKING_EXCHANGE: "tracking"
+  OUTBOX_POLL_INTERVAL_SECONDS: "5"
+  OUTBOX_BATCH_SIZE: "100"

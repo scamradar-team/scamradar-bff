@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scamradar-analysis
+  namespace: scamradar
+  labels:
+    app: scamradar-analysis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: scamradar-analysis
+  template:
+    metadata:
+      labels:
+        app: scamradar-analysis
+    spec:
+      containers:
+        - name: analysis
+          image: scamradar-analysis:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: grpc
+              containerPort: 50051
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: scamradar-analysis-config
+            - secretRef:
+                name: scamradar-analysis-secrets
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          livenessProbe:
+            tcpSocket:
+              port: grpc
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: grpc
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3

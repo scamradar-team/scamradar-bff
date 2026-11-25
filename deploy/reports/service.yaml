@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: scamradar-reports
+  namespace: scamradar
+  labels:
+    app: scamradar-reports
+spec:
+  type: ClusterIP
+  selector:
+    app: scamradar-reports
+  ports:
+    - name: grpc
+      port: 8080
+      targetPort: grpc
+      protocol: TCP
