@@ -1,5 +1,8 @@
 # Comprobación mínima de backend
 
+`compose.broker.yaml` define el broker inicial compartido. Consulta [broker.md](broker.md)
+para credenciales, uso y verificación con tracking.
+
 Para PostgreSQL privado, migraciones y verificación de persistencia, consulta
 [postgres-private.md](postgres-private.md).
 
