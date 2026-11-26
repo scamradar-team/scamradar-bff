@@ -3,6 +3,9 @@
 `compose.broker.yaml` define el broker inicial compartido. Consulta [broker.md](broker.md)
 para credenciales, uso y verificación con tracking.
 
+`compose.tracking.yaml` aporta el servicio de seguimiento y su PostgreSQL privado con volumen
+persistente al broker compartido. Arranque y variables: [tracking-local.md](tracking-local.md).
+
 Para PostgreSQL privado, migraciones y verificación de persistencia, consulta
 [postgres-private.md](postgres-private.md).
 

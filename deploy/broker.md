@@ -22,6 +22,9 @@ Otros servicios pueden utilizar `rabbitmq:5672` al componerse en la misma red.
 Tracking declara exchanges, colas y bindings a partir de sus contratos versionados;
 este archivo proporciona el broker y no implementa lógica de seguimiento.
 
+Para incluir el servicio de seguimiento y su base persistente, consulta
+[tracking-local.md](tracking-local.md).
+
 Para verificar el contrato con mensajes reales en una red desechable, sigue
 `scamradar-tracking/test/docker.md`, usando la variante que combina ambos archivos Compose.
 La configuración inicial no sustituye los manifiestos de despliegue integral.
