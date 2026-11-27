@@ -46,3 +46,19 @@ Ejecutar npm run test:services-real con compose.services-test.yaml. TEST_CONTROL
 al directorio temporal compartido con checks; se monta de solo lectura en investigador.
 BFF_TEST_URL y las credenciales de prueba se inyectan por Compose. La red es interna, las
 bases son efímeras y el proveedor simulado no consume cuota. Ver docs/service-verification.md.
+
+## Seguimiento por AMQP
+
+- `tracking-real.int-spec.ts`: comprueba las cinco operaciones GraphQL con RabbitMQ,
+  Tracking y PostgreSQL reales; verifica paginación, duplicados y aislamiento entre usuarios.
+- `tracking-timeout.int-spec.ts`: observa una petición en la cola durable sin consumidor
+  y comprueba su vencimiento como `TIMEOUT`.
+- `tracking-helpers.ts`: `startBff(timeoutMs)` crea la aplicación y retorna consultas,
+  firma de tokens temporales y cierre; `testIdentity(id?)` crea sujetos de prueba.
+  `waitForTrackingConsumer(timeoutMs)` espera el arranque; `publishAnalysisEvent(subjectId,domain)`
+  publica eventos sintéticos confirmados; `waitForValue(read,ready,timeoutMs)` espera resultados;
+  `openRpcQueueInspector()` permite consultar estadísticas y cerrar el canal.
+
+Solo el gateway de cuentas es un doble explícito: la autenticación JWT y todo el recorrido
+AMQP/persistencia son reales. No se ejecuta el productor de análisis. Comandos y variables
+en [tests/tracking/README.md](../tracking/README.md).

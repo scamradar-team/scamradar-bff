@@ -14,9 +14,10 @@ type FollowedDomainConnection {
   pageInfo: PageInfo!
 }
 
+"""El dominio puede faltar en avisos de análisis de casos sin enlace."""
 type Notification {
   id: ID!
-  domain: String!
+  domain: String
   message: String!
   createdAt: String!
   readAt: String
