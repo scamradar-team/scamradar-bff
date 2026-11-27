@@ -1,5 +1,9 @@
 import { createTrackingGateway, TRACKING_GATEWAY, type TrackingGateway } from './tracking/gateway';
 import { TrackingOperations } from './tracking/operations';
+import { ReportsOperations } from './reports/workflow.operations';
+import { REPORTS_WORKFLOW_GATEWAY } from './reports/workflow.provider';
+import { GrpcReportsWorkflowGateway, UnavailableReportsWorkflowGateway,
+  type ReportsWorkflowGateway } from './reports/workflow.gateway';
 import { createServiceGateways, SERVICE_GATEWAYS, ServiceOperations, type ServiceGateways } from './services/operations';
 import { Module, type DynamicModule } from '@nestjs/common';
 import { CONFIG, type AppConfig } from './config';
@@ -15,7 +19,8 @@ import { CasesService } from './cases/cases.service';
 
 @Module({})
 export class AppModule {
-  static configure(config: AppConfig, accounts?: AccountsGateway, cases?: CasesGateway, services?: ServiceGateways, tracking?: TrackingGateway): DynamicModule {
+  static configure(config: AppConfig, accounts?: AccountsGateway, cases?: CasesGateway, services?: ServiceGateways,
+    tracking?: TrackingGateway, reportsWorkflow?: ReportsWorkflowGateway): DynamicModule {
     return { module: AppModule, providers: [
       { provide: CONFIG, useValue: config },
       { provide: ACCOUNTS_GATEWAY, useFactory: () => accounts ?? (config.accountsProtoPath
@@ -24,6 +29,9 @@ export class AppModule {
         ? new GrpcCasesGateway(config) : new UnavailableCasesGateway()) },
       { provide: SERVICE_GATEWAYS, useFactory: () => services ?? createServiceGateways(config) },
       { provide: TRACKING_GATEWAY, useFactory: () => tracking ?? createTrackingGateway(config) },
+      { provide: REPORTS_WORKFLOW_GATEWAY, useFactory: () => reportsWorkflow ?? (config.reports
+        ? new GrpcReportsWorkflowGateway(config.reports, config.jwtSecret) : new UnavailableReportsWorkflowGateway()) },
+      ReportsOperations,
       TrackingOperations, ServiceOperations, AuthService, AccessGuard, RequestLimiter, TokenService, CasesService,
     ] };
   }

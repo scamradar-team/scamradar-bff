@@ -13,6 +13,8 @@ No implementa cuentas, hashes, persistencia, puntuación o moderación de report
 - `accounts-gateway.md`: puerto consumidor de cuentas y límites de la evidencia gRPC.
 - `accounts-verification.md`: prueba reproducible con el proveedor real y PostgreSQL.
 - `cases.md`: operaciones consumidas, cliente Cases y recorrido real de creación/consulta.
+- `reports-workflow.md`: alta, detalle privado, pendientes y moderación delegados al servicio Reports.
+- `history-reports-verification.md`: prueba Docker de historial, propiedad y moderación con servicios reales.
 - [`tracking.md`](tracking.md): operaciones GraphQL de seguimiento, identidad, transporte AMQP, configuración y límites del adaptador.
 
 El BFF adapta datos, verifica JWT, aplica autorización de entrada y delega.
@@ -47,6 +49,6 @@ en dependencias transitivas; el servidor no habilita cargas de archivos.
 Repetir `npm audit --omit=dev` y `npm audit` para distinguir ejecución y pruebas.
 
 - services.md: mapa vigente de conexiones, configuración y errores de SR-T014.
-- service-contract-gaps.md: diferencias comprobadas que requieren evolución del
-  contrato del proveedor; no modifica el SDL ni implementa servidores externos.
+- service-contract-gaps.md: correspondencia de contratos de investigación, antecedentes,
+  flujo privado de reportes e historial; no implementa servidores externos.
 - service-verification.md: Docker, fuentes fijadas y primer smoke mínimo en kind.

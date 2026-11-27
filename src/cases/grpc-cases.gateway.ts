@@ -7,8 +7,9 @@ import type { AppConfig } from '../config';
 import { PublicError } from '../security/errors';
 import type { RequestContext } from '../security/identity';
 import type { CasesGateway } from './cases.gateway';
-import type { CreateCaseInput } from './types';
+import type { CreateCaseInput, CasePage } from './types';
 import { mapAnalysis, mapCase } from './mapping';
+import { mapCaseConnection } from './history';
 
 export class GrpcCasesGateway implements CasesGateway {
   private readonly client: Client;
@@ -24,6 +25,9 @@ export class GrpcCasesGateway implements CasesGateway {
   }
   async create(input: CreateCaseInput, context: RequestContext) {
     return mapCase(await this.call('CreateCase', input, context));
+  }
+  async list(page: CasePage, context: RequestContext) {
+    return mapCaseConnection(await this.call('ListCases', { page }, context), page.first);
   }
   async get(id: string, context: RequestContext) {
     const result = mapCase(await this.call('GetCase', { caseId: id }, context));

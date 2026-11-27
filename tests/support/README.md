@@ -26,6 +26,9 @@ mediante variables de producción.
 - reports-double.ts: startReportsDouble(handlers?) levanta gRPC localhost con el
   descriptor real y datos ficticios, registra method/request/metadata y retorna
   target/calls/close. Los handlers reciben llamada/callback para simular fallos.
+- `workflow-reports-double.ts`: `startWorkflowReportsDouble(handlers?)` registra
+  los descriptores reales de normalización y flujo privado en un servidor local;
+  conserva llamadas y metadata, y permite probar errores gRPC con datos ficticios.
 
 - `investigations-double.ts`: pendingJob es un trabajo sintético; startInvestigationDouble(handler?)
   registra GetInvestigationJob usando el descriptor versionado, conserva llamadas/metadata

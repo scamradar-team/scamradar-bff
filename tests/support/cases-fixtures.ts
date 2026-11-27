@@ -10,6 +10,7 @@ export const analysisFixture: AnalysisView = { id: 'analysis-test', caseId: case
   thresholds: { mediumFrom: 40, highFrom: 70 }, activatedRules: [], evidence: [] };
 export function fakeCases() {
   return {
+    list: jest.fn<CasesGateway['list']>().mockResolvedValue({ nodes: [caseFixture], pageInfo: { endCursor: 'cursor-test', hasNextPage: false } }),
     create: jest.fn<CasesGateway['create']>().mockResolvedValue(caseFixture),
     get: jest.fn<CasesGateway['get']>().mockResolvedValue(caseFixture),
     analysis: jest.fn<CasesGateway['analysis']>().mockResolvedValue(analysisFixture),

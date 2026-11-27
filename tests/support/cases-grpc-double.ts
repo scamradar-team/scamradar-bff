@@ -13,7 +13,8 @@ export async function startCasesDouble(overrides: UntypedServiceImplementation =
     calls.push({ request: call.request, metadata: call.metadata });
     callback(null, result);
   };
-  server.addService(service.service, { CreateCase: handler(caseFixture), GetCase: handler(caseFixture),
+  server.addService(service.service, { ListCases: handler({ nodes: [caseFixture], pageInfo: { endCursor: 'cursor-test', hasNextPage: false } }),
+    CreateCase: handler(caseFixture), GetCase: handler(caseFixture),
     GetAnalysis: handler({ found: true, analysis: analysisFixture }), ...overrides });
   const port = await new Promise<number>((resolve, reject) => {
     server.bindAsync('127.0.0.1:0', ServerCredentials.createInsecure(), (error, value) => error ? reject(error) : resolve(value));

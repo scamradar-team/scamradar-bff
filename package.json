@@ -18,7 +18,8 @@
     "test:cases-real": "jest --runInBand --testMatch '**/tests/integration/cases-real.int-spec.ts'",
     "test:services-real": "jest --runInBand --testMatch '**/tests/integration/services-real.int-spec.ts'",
     "test:tracking-real": "jest --runInBand --testMatch '**/tests/integration/tracking-real.int-spec.ts'",
-    "test:tracking-timeout": "jest --runInBand --testMatch '**/tests/integration/tracking-timeout.int-spec.ts'"
+    "test:tracking-timeout": "jest --runInBand --testMatch '**/tests/integration/tracking-timeout.int-spec.ts'",
+    "test:history-reports-real": "jest --runInBand --testMatch '**/tests/integration/history-reports-real.int-spec.ts'"
   },
   "devDependencies": {
     "@types/cors": "2.8.19",
