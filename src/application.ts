@@ -43,7 +43,7 @@ export async function createApplication(config: AppConfig, gateway?: AccountsGat
     await server.stop();
     app.get<AccountsGateway>(ACCOUNTS_GATEWAY).close?.();
     app.get<CasesGateway>(CASES_GATEWAY).close?.();
-    app.get(ServiceOperations).close();
+    await app.get(ServiceOperations).close();
     await app.close();
   } };
 }

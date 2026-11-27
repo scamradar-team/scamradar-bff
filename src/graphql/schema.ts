@@ -7,6 +7,7 @@ import type { AccessGuard, AccessLevel } from '../security/access.guard';
 import { PublicError } from '../security/errors';
 import type { RequestContext } from '../security/identity';
 import type { CasesService } from '../cases/cases.service';
+import { isTrackingField } from '../tracking/types';
 
 export function createSchema(auth: AuthService, guard: AccessGuard, cases: CasesService, services: ServiceOperations) {
   const directory = join(process.cwd(), 'contracts/schema');
@@ -27,7 +28,8 @@ export function createSchema(auth: AuthService, guard: AccessGuard, cases: Cases
         }
         if (field.name === 'me') return auth.currentAccount(context);
         if (['createCase', 'case', 'analysis'].includes(field.name)) return cases.execute(field.name, args, context);
-        if (['domainReports', 'startInvestigation', 'retryInvestigation', 'investigation'].includes(field.name)) {
+        if (['domainReports', 'startInvestigation', 'retryInvestigation', 'investigation'].includes(field.name) ||
+          isTrackingField(field.name)) {
           return services.execute(field.name, args, context);
         }
         throw new PublicError('SERVICE_UNAVAILABLE');

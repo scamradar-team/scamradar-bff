@@ -8,7 +8,7 @@ type Query {
   report(id: ID!): Report! @access(level: AUTHENTICATED)
   pendingReports(page: PageInput): ReportConnection! @access(level: ADMIN)
   followedDomains(page: PageInput): FollowedDomainConnection! @access(level: AUTHENTICATED)
-  notifications(page: PageInput): NotificationConnection! @access(level: AUTHENTICATED)
+  notifications(page: PageInput, unreadOnly: Boolean = false): NotificationConnection! @access(level: AUTHENTICATED)
   investigation(id: ID!): Investigation! @access(level: AUTHENTICATED)
 }
 
@@ -20,7 +20,7 @@ type Mutation {
   reviewReport(input: ReviewReportInput!): Report! @access(level: ADMIN)
   followDomain(input: FollowDomainInput!): FollowedDomain! @access(level: AUTHENTICATED)
   unfollowDomain(input: FollowDomainInput!): UnfollowDomainPayload! @access(level: AUTHENTICATED)
-  markNotificationRead(id: ID!): Notification! @access(level: AUTHENTICATED)
+  markNotificationRead(id: ID!): NotificationReadPayload! @access(level: AUTHENTICATED)
   startInvestigation(input: StartInvestigationInput!): Investigation! @access(level: AUTHENTICATED)
   retryInvestigation(input: RetryInvestigationInput!): Investigation! @access(level: AUTHENTICATED)
 }

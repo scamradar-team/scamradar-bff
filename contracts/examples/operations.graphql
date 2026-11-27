@@ -65,9 +65,9 @@ query FollowedDomains($page: PageInput) {
 mutation UnfollowDomain($input: FollowDomainInput!) {
   unfollowDomain(input: $input) { domain removed }
 }
-query Notifications($page: PageInput) {
-  notifications(page: $page) {
-    nodes { id domain message createdAt readAt }
+query Notifications($page: PageInput, $unreadOnly: Boolean) {
+  notifications(page: $page, unreadOnly: $unreadOnly) {
+    nodes { id type domain caseId message createdAt readAt }
     pageInfo { endCursor hasNextPage }
   }
 }

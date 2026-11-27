@@ -16,8 +16,8 @@
   },
   {
     "operationName": "Notifications",
-    "variables": {"page": {"first": 20}},
-    "response": {"data": {"notifications": {"nodes": [{"id": "notification-demo-1", "domain": "tienda.example.test", "message": "Hay un nuevo reporte validado para un dominio seguido.", "createdAt": "2026-11-06T18:00:00Z", "readAt": null}], "pageInfo": {"endCursor": null, "hasNextPage": false}}}}
+    "variables": {"page": {"first": 20}, "unreadOnly": true},
+    "response": {"data": {"notifications": {"nodes": [{"id": "notification-demo-1", "type": "DOMAIN_REPORT_VALIDATED", "domain": "tienda.example.test", "caseId": null, "message": "Hay un nuevo reporte validado para un dominio seguido.", "createdAt": "2026-11-06T18:00:00Z", "readAt": null}], "pageInfo": {"endCursor": null, "hasNextPage": false}}}}
   },
   {
     "operationName": "MarkNotificationRead",

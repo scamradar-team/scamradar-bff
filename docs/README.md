@@ -48,3 +48,4 @@ Repetir `npm audit --omit=dev` y `npm audit` para distinguir ejecución y prueba
 - service-contract-gaps.md: diferencias comprobadas que requieren evolución del
   contrato del proveedor; no modifica el SDL ni implementa servidores externos.
 - service-verification.md: Docker, fuentes fijadas y primer smoke mínimo en kind.
+- tracking.md: seguimiento y avisos por AMQP (SR-T018), errores y frecuencia de consulta sugerida.

@@ -40,3 +40,6 @@ analysis/PostgreSQL reales. Ver `docs/cases.md`.
 services/ cubre la coordinación de antecedentes e investigación con dobles
 identificados. test:services-real es una suite separada con procesos y bases
 reales; compose.services-test.yaml prepara su entorno. Ver docs/service-verification.md.
+
+tracking/ prueba el adaptador AMQP de seguimiento con un broker simulado identificado.
+test:tracking-real es una suite separada contra RabbitMQ y tracking reales. Ver docs/tracking.md.

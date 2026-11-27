@@ -1,6 +1,7 @@
+import { loadTrackingConnection, type AmqpEndpoint } from '../tracking/config';
 export interface GrpcEndpoint { target: string; token: string; caPath?: string }
 export interface RestEndpoint { url: string; token: string }
-export interface ServiceConfig { reports?: GrpcEndpoint; investigator?: RestEndpoint }
+export interface ServiceConfig { reports?: GrpcEndpoint; investigator?: RestEndpoint; tracking?: AmqpEndpoint }
 
 export function loadConnections(env: NodeJS.ProcessEnv, production: boolean): ServiceConfig {
   let reports: GrpcEndpoint | undefined;
@@ -24,5 +25,5 @@ export function loadConnections(env: NodeJS.ProcessEnv, production: boolean): Se
     }
     investigator = { url: url.origin, token: env.INVESTIGATOR_INTERNAL_TOKEN! };
   }
-  return { reports, investigator };
+  return { reports, investigator, tracking: loadTrackingConnection(env, production) };
 }

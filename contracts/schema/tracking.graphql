@@ -14,9 +14,19 @@ type FollowedDomainConnection {
   pageInfo: PageInfo!
 }
 
+"""Origen del aviso interno."""
+enum NotificationType {
+  ANALYSIS_COMPLETED
+  DOMAIN_REPORT_VALIDATED
+}
+
 type Notification {
   id: ID!
-  domain: String!
+  type: NotificationType!
+  """Null en avisos de análisis sin dominio asociado."""
+  domain: String
+  """Caso propio relacionado; null en avisos de dominios seguidos."""
+  caseId: ID
   message: String!
   createdAt: String!
   readAt: String
@@ -25,6 +35,12 @@ type Notification {
 type NotificationConnection {
   nodes: [Notification!]!
   pageInfo: PageInfo!
+}
+
+"""Resultado de marcar un aviso; conserva el primer readAt."""
+type NotificationReadPayload {
+  id: ID!
+  readAt: String!
 }
 
 type UnfollowDomainPayload {

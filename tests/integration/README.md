@@ -46,3 +46,10 @@ Ejecutar npm run test:services-real con compose.services-test.yaml. TEST_CONTROL
 al directorio temporal compartido con checks; se monta de solo lectura en investigador.
 BFF_TEST_URL y las credenciales de prueba se inyectan por Compose. La red es interna, las
 bases son efímeras y el proveedor simulado no consume cuota. Ver docs/service-verification.md.
+
+## Seguimiento real por AMQP
+
+- `tracking-real.int-spec.ts`: `npm run test:tracking-real` con `TRACKING_TEST_AMQP_URL` hacia un
+  RabbitMQ donde corre scamradar-tracking con su PostgreSQL. Sigue y deja de seguir un dominio
+  temporal, publica un `ReportValidated` duplicado y comprueba un solo aviso, aislamiento entre dos
+  sujetos, primer `readAt` conservado y `TIMEOUT` con plazo agotado. No usa dobles. Ver docs/tracking.md.

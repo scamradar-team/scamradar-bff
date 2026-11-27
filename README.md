@@ -72,3 +72,10 @@ limita tiempos y sanea errores de los servicios.
 compose.services-test.yaml prepara un entorno aislado con bases efímeras y proveedor
 simulado identificado. deploy/smoke contiene los manifiestos de la prueba mínima.
 La configuración normal de compose.yaml transmite REPORTS_* e INVESTIGATOR_*.
+
+## Seguimiento y avisos · SR-T018
+
+El BFF consulta a tracking por RabbitMQ (petición/respuesta) para seguir dominios, listar
+avisos y marcarlos como leídos, con la identidad del JWT verificado.
+
+- [Seguimiento y avisos](docs/tracking.md): operaciones, errores, configuración y frecuencia de consulta sugerida.

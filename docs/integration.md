@@ -125,3 +125,5 @@ operaciones de reportes de la tabla no corresponden a métodos consumibles actua
 REST sigue el contrato /v1 de investigator d6b83ca (rama de investigaciones).
 No existe aún GetInvestigation en analysis. Los bloqueos y el punto compartido
 para el adaptador AMQP están documentados; no se inventan métodos o integración.
+SR-T018 implementa el adaptador AMQP de seguimiento con el contrato v1 de tracking;
+ver tracking.md.

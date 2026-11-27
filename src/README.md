@@ -20,3 +20,6 @@ Dependencias: NestJS, Apollo Server, GraphQL, gRPC, Express y JWT.
 connections/ valida conexiones y encapsula gRPC para antecedentes; reports/
 proyecta resúmenes; investigations/ acepta trabajos por REST; services/ compone
 los adaptadores de ambas áreas. close() también libera el canal de reportes.
+
+tracking/ adapta seguimiento y avisos hacia scamradar-tracking por RabbitMQ; close() también
+cierra esa conexión. Ver tracking/README.md.
