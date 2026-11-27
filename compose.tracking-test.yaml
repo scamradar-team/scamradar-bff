@@ -1,0 +1,14 @@
+services:
+  checks:
+    build:
+      context: .
+      target: validation
+    command: [npm, run, test:tracking-real]
+    environment:
+      NODE_ENV: test
+      TEST_JWT_SECRET: ${TEST_JWT_SECRET:?Configura una clave JWT temporal}
+      TRACKING_AMQP_URL: ${TRACKING_AMQP_URL:?Configura la URL del broker privado}
+      TRACKING_RPC_TIMEOUT_MS: ${TRACKING_RPC_TIMEOUT_MS:-3000}
+    depends_on:
+      tracking:
+        condition: service_started

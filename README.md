@@ -17,6 +17,7 @@ contra los servicios reales AccountService y Cases de analysis en Docker con dat
 - [Puerto de cuentas](docs/accounts-gateway.md): adaptador al contrato integrado de analysis.
 - [Verificación real](docs/accounts-verification.md): reproducción del recorrido con PostgreSQL.
 - [Casos y operaciones consumidas](docs/cases.md): cliente Cases, flujo Apollo y verificación reproducible.
+- [Seguimiento y notificaciones](docs/tracking.md): operaciones GraphQL, transporte AMQP, configuración y límites.
 - [Pruebas](tests/README.md): contrato, HTTP y gRPC con dobles identificados.
 
 Validación reproducible: `docker build --target validation -t scamradar-bff-validation .`.

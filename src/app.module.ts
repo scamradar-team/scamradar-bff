@@ -1,3 +1,5 @@
+import { createTrackingGateway, TRACKING_GATEWAY, type TrackingGateway } from './tracking/gateway';
+import { TrackingOperations } from './tracking/operations';
 import { createServiceGateways, SERVICE_GATEWAYS, ServiceOperations, type ServiceGateways } from './services/operations';
 import { Module, type DynamicModule } from '@nestjs/common';
 import { CONFIG, type AppConfig } from './config';
@@ -13,7 +15,7 @@ import { CasesService } from './cases/cases.service';
 
 @Module({})
 export class AppModule {
-  static configure(config: AppConfig, accounts?: AccountsGateway, cases?: CasesGateway, services?: ServiceGateways): DynamicModule {
+  static configure(config: AppConfig, accounts?: AccountsGateway, cases?: CasesGateway, services?: ServiceGateways, tracking?: TrackingGateway): DynamicModule {
     return { module: AppModule, providers: [
       { provide: CONFIG, useValue: config },
       { provide: ACCOUNTS_GATEWAY, useFactory: () => accounts ?? (config.accountsProtoPath
@@ -21,7 +23,8 @@ export class AppModule {
       { provide: CASES_GATEWAY, useFactory: () => cases ?? (config.accountsTarget
         ? new GrpcCasesGateway(config) : new UnavailableCasesGateway()) },
       { provide: SERVICE_GATEWAYS, useFactory: () => services ?? createServiceGateways(config) },
-      ServiceOperations, AuthService, AccessGuard, RequestLimiter, TokenService, CasesService,
+      { provide: TRACKING_GATEWAY, useFactory: () => tracking ?? createTrackingGateway(config) },
+      TrackingOperations, ServiceOperations, AuthService, AccessGuard, RequestLimiter, TokenService, CasesService,
     ] };
   }
 }

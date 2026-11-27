@@ -1,7 +1,9 @@
-# Contrato GraphQL inicial
+# Contrato GraphQL
 
-Versión pública: **1.0.0**, propuesta inicial utilizable para desarrollar consumidores.
-No acredita acuerdo con servicios ni implementación. El frontend solo utiliza GraphQL
+Versión pública: **2.0.0**. Cambia `Notification.domain` de `String!` a `String` para
+representar avisos de análisis sin dominio. Los consumidores deben admitir ese valor nulo;
+la interfaz actual todavía no consume este tipo. Las demás operaciones conservan su forma.
+El contrato por sí solo no acredita la implementación de cada operación. El frontend solo utiliza GraphQL
 del BFF; no consulta bases ni transportes internos.
 
 ## Organización
@@ -22,13 +24,14 @@ Todas las operaciones de `Query` y `Mutation` del esquema son iniciales:
 | Seguimiento | `followedDomains`, `notifications` | `followDomain`, `unfollowDomain`, `markNotificationRead` |
 | Investigación | `investigation` | `startInvestigation`, `retryInvestigation` |
 
-## Operaciones posteriores, fuera de v1
+## Operaciones posteriores, fuera del contrato actual
 
 Renovación/revocación de sesión, recuperación de contraseña, gestión de roles,
 edición/eliminación de casos, reglas administrables y paginación avanzada del
 historial administrativo requieren un contrato posterior. No tienen campos
-reservados ni resolvers simulados. No se incluyen suscripciones GraphQL.
-El cliente consulta periódicamente `case`, `analysis`, `investigation` y `notifications`.
+reservados ni resolvers simulados. No se incluyen suscripciones GraphQL. La
+interfaz web actual no consume `Notification`; la consulta periódica de
+`notifications` queda para una integración de interfaz posterior.
 
 ## Convenciones
 
@@ -63,3 +66,13 @@ Las versiones de GraphQL, gRPC, AMQP y eventos evolucionan por separado.
 
 La [matriz de autorización](../docs/authorization.md) y la
 [correspondencia interna](../docs/integration.md) forman parte del contrato.
+
+`Notification.domain` es nullable porque `AnalysisCompleted` puede no tener
+dominio asociado. El adaptador BFF ofrece las cinco operaciones de seguimiento
+de la tabla. El `GetNotification` interno de AMQP no se publica como consulta
+GraphQL; `markNotificationRead` conserva el retorno GraphQL `Notification!`
+leyendo antes el objeto propio y aplicando después el nuevo `readAt`. La respuesta
+AMQP de `MarkNotificationRead` sigue siendo `{ id, readAt }`.
+
+Un ejemplo ficticio de respuesta con `domain: null`, la identidad, variables y
+errores del adaptador están en [docs/tracking.md](../docs/tracking.md).

@@ -13,12 +13,14 @@ No implementa cuentas, hashes, persistencia, puntuación o moderación de report
 - `accounts-gateway.md`: puerto consumidor de cuentas y límites de la evidencia gRPC.
 - `accounts-verification.md`: prueba reproducible con el proveedor real y PostgreSQL.
 - `cases.md`: operaciones consumidas, cliente Cases y recorrido real de creación/consulta.
+- [`tracking.md`](tracking.md): operaciones GraphQL de seguimiento, identidad, transporte AMQP, configuración y límites del adaptador.
 
 El BFF adapta datos, verifica JWT, aplica autorización de entrada y delega.
 Analysis administra cuentas, casos, reglas e investigaciones persistidas.
 Reports administra reportes y sus revisiones. Tracking administra seguimientos,
 notificaciones y deduplicación. Investigator ejecuta trabajos y usa MCP real.
-Web consume exclusivamente este contrato.
+Web consume exclusivamente este contrato. La rama actual expone operaciones GraphQL de
+seguimiento; todavía no hay un consumidor web de `Notification`.
 
 ## Verificación y entrega a consumidores
 
