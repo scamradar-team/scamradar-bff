@@ -1,5 +1,7 @@
 import type { TrackingGateway } from './tracking/gateway';
 import { TrackingOperations } from './tracking/operations';
+import { ReportsOperations } from './reports/workflow.operations';
+import type { ReportsWorkflowGateway } from './reports/workflow.gateway';
 import { ServiceOperations, type ServiceGateways } from './services/operations';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
@@ -21,12 +23,14 @@ import { inputLimits } from './graphql/input-limits';
 import { errorPlugin } from './graphql/error-plugin';
 import { transportError, transportMiddleware, type InternalRequest } from './http/transport';
 
-export async function createApplication(config: AppConfig, gateway?: AccountsGateway, cases?: CasesGateway, services?: ServiceGateways, tracking?: TrackingGateway) {
-  const app = await NestFactory.create(AppModule.configure(config, gateway, cases, services, tracking), {
+export async function createApplication(config: AppConfig, gateway?: AccountsGateway, cases?: CasesGateway, services?: ServiceGateways,
+  tracking?: TrackingGateway, reportsWorkflow?: ReportsWorkflowGateway) {
+  const app = await NestFactory.create(AppModule.configure(config, gateway, cases, services, tracking, reportsWorkflow), {
     bodyParser: false, logger: false, abortOnError: false,
   });
   const server = new ApolloServer<RequestContext>({
-    schema: createSchema(app.get(AuthService), app.get(AccessGuard), app.get(CasesService), app.get(ServiceOperations), app.get(TrackingOperations)),
+    schema: createSchema(app.get(AuthService), app.get(AccessGuard), app.get(CasesService), app.get(ServiceOperations),
+      app.get(TrackingOperations), app.get(ReportsOperations)),
     introspection: !config.production, includeStacktraceInErrorResponses: false,
     allowBatchedHttpRequests: false, validationRules: [inputLimits], formatError: formatPublicError,
     plugins: [ApolloServerPluginLandingPageDisabled(), errorPlugin],
@@ -47,6 +51,7 @@ export async function createApplication(config: AppConfig, gateway?: AccountsGat
     app.get<CasesGateway>(CASES_GATEWAY).close?.();
     app.get(ServiceOperations).close();
     await app.get(TrackingOperations).close();
+    app.get(ReportsOperations).close();
     await app.close();
   } };
 }

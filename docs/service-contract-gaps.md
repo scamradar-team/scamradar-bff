@@ -18,15 +18,15 @@ reports.Reports ofrece NormalizeDomain y ListReportHistory para domainReports.
 La proyección pública conserva estados y evita exponer identidad o texto privado.
 El contrato no devuelve reviewedAt: se conserva null, sin fabricar una fecha.
 
-Las operaciones adicionales de alta, detalle privado y moderación requieren contratos
-de propietario, versiones y revisión compatibles antes de habilitarse. GetReportDetail
-exige además dominio y no equivale a report(id); ReviewAdministrative no aporta la
-identidad/versionado exigidos por el contrato público. El BFF conserva indisponibilidad
-explícita para operaciones sin un adaptador compatible.
+Alta, detalle privado y moderación usan el contrato aditivo
+`scamradar.reports.v1.ReportWorkflow` del proveedor: CreateReport, GetReport,
+ListPendingReports y ReviewReport. La identidad viaja por metadata interna;
+las revisiones llevan expectedVersion y motivo. No se reutiliza ReviewAdministrative
+para suplir campos que no ofrece. Ver [reports-workflow.md](reports-workflow.md).
 
-## Puntos de extensión
+## Historial privado
 
-El historial requiere un ListCases autorizado del proveedor. Seguimiento/notificaciones
-utilizan los contratos AMQP v1 de tracking y su módulo independiente. Los puntos de
-composición compartidos están en src/services/README.md. Su implementación no cambia
-el transporte gRPC/REST de investigaciones ni el contrato GraphQL existente.
+Cases v1 ofrece ListCases con paginación por fecha/ID y cursor firmado ligado
+al sujeto. El BFF valida página y proyecta casos, sin consultar tablas ajenas.
+Los contratos copiados y sus revisiones se describen en contracts/grpc/README.md.
+Seguimiento y notificaciones usan el módulo AMQP independiente de tracking.

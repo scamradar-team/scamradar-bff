@@ -1,9 +1,9 @@
 # Ejecución GraphQL
 
-- `schema.ts`: `createSchema(auth,guard,cases,services)` lee el SDL modular existente, exige una
+- `schema.ts`: `createSchema(auth,guard,cases,services,tracking?,reports?)` lee el SDL modular existente, exige una
   política válida por operación y asigna resolvers envueltos por AccessGuard.
-  login/register/me delegan a AuthService; createCase/case/analysis a CasesService.
-  Las demás operaciones fallan como no disponibles después de autorizar.
+  login/register/me delegan a AuthService; cases/createCase/case/analysis a CasesService.
+  report/pendingReports/createReport/reviewReport delegan a ReportsOperations.
 - `input-limits.ts`: `inputLimits` es ValidationRule; Document exige una operación
   y OperationDefinition recorre campos/fragments con `inspect(selectionSet,depth,
   fragments)` para limitar profundidad/campos expandidos y evitar ciclos.
@@ -14,7 +14,7 @@
 Depende de GraphQL, Apollo y servicios de entrada. El SDL sigue siendo la fuente
 de verdad pública; no se añaden argumentos de propietario ni cambios de campos.
 
-ServiceOperations recibe domainReports, startInvestigation y retryInvestigation
-tras la guarda. investigation falla explícitamente mientras no exista contrato
-persistido. Los campos de seguimiento conservan su composición pendiente de SR-T018;
-no se agregan resolvers duplicados ni otro esquema.
+ServiceOperations recibe domainReports, startInvestigation, retryInvestigation e investigation
+tras la guarda. TrackingOperations recibe los cinco campos de seguimiento. Las operaciones
+administrativas comprueban el rol vigente mediante Accounts antes de delegar a Reports.
+Un proveedor no configurado devuelve indisponibilidad explícita.

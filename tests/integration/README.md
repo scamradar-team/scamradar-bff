@@ -27,6 +27,29 @@ Comprueba persistencia, recuperación del mismo análisis, aislamiento, cabecera
 falsificadas, cero/LOW, URL ausente, entradas inválidas y rechazo de JWT inválido.
 Reutiliza las variables de prueba anteriores; no usa dobles. Ver docs/cases.md.
 
+## Historial y flujo de reportes reales
+
+`openReportEventSink()` de `history-reports-helpers.ts` crea y elimina una cola
+durable temporal, recibe el evento real ReportValidated y confirma su lectura.
+Consume `TEST_AMQP_URL` inyectada por Compose; esta prueba no ejecuta Tracking.
+
+`history-reports-real.int-spec.ts` verifica `cases` con paginación/cursor ligado al sujeto,
+incluye dos cuentas y un administrador, y recorre creación, lectura privada, lista de
+pendientes y revisión optimista de reportes. `history-reports-helpers.ts` registra las
+cuentas USER por GraphQL y accede al usuario ADMIN sembrado en la base efímera de Analysis.
+`admin-fixture.py` crea esa cuenta mediante el ORM real después de las migraciones; solo se
+usa en esta composición aislada y requiere `TEST_ADMIN_PASSWORD` temporal.
+
+La suite usa Analysis gRPC y su PostgreSQL, Reports gRPC y un segundo PostgreSQL, RabbitMQ
+efímero y el BFF runtime. La red no publica puertos. Ejecutar `compose.history-reports-test.yaml`
+en tres pasos: levantar en segundo plano con `up -d --build --wait` los servicios
+`analysis-database reports-database rabbitmq reports analysis bff`; ejecutar
+`run --rm admin-fixture`; luego ejecutar `run --rm --no-deps checks`. No usar
+`--abort-on-container-exit` al incluir `admin-fixture`, ya que su salida exitosa es parte del
+fixture y podría detener el resto de los servicios. Las contraseñas temporales son distintas
+para las dos bases y el token interno se comparte entre los servicios que verifican la misma
+credencial. No se levanta esta composición durante una revisión de archivos.
+
 ## Coordinación de servicios reales
 
 - `services-real.int-spec.ts`: registra dos cuentas, crea un caso, consulta antecedentes,

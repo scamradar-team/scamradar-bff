@@ -2,7 +2,7 @@
 
 ## Operaciones consumidas
 
-GraphQL v1 conserva el SDL de contracts/schema. Las tres operaciones exigen JWT
+GraphQL conserva el SDL de contracts/schema. Las operaciones de casos exigen JWT
 válido USER o ADMIN y siempre actúan sobre casos propios, también para ADMIN.
 No admiten sujeto, propietario o rol como entrada.
 
@@ -37,11 +37,13 @@ band, rulesVersion y descripciones recibidos. Cero no certifica seguridad.
 
 ## Contrato y conexión
 
-contracts/grpc/cases.proto reproduce el contrato de analysis del commit ada5c79,
+contracts/grpc/cases.proto reproduce el contrato de analysis basado en ada5c79
+con la extensión aditiva ListCases de feat/private-case-history,
 paquete scamradar.cases.v1, servicio Cases. Correspondencia:
 
 | GraphQL | gRPC | Adaptación |
 | --- | --- | --- |
+| cases(page) | ListCases | page.first/page.after; conexión privada paginada |
 | createCase(input) | CreateCase | offerText/offerUrl/declaredSeller → campos snake_case del descriptor |
 | case(id) | GetCase | id → case_id |
 | analysis(caseId) | GetAnalysis | caseId → case_id; found=false → null |
@@ -112,3 +114,29 @@ En navegador se registró una cuenta real temporal y se crearon/consultaron dos
 casos mediante Apollo: anticipo (40/MEDIUM) y texto sin señales (0/LOW). Se verificó
 reconsulta del mismo ID, validación de campos, envío por teclado y vista de 320 px
 sin desbordamiento. Ningún enlace de oferta se abrió o visitó.
+
+## Historial privado
+
+`cases(page: PageInput)` consulta `ListCases` por gRPC; no simula el historial usando
+almacenamiento del navegador. `first` admite 1–100 y vale 20 por defecto; `after`
+es opaco, tiene hasta 512 caracteres y se valida en análisis con firma y alcance
+por sujeto. Un cursor alterado o de otra persona genera `BAD_USER_INPUT`.
+El orden es `created_at DESC, id DESC`, mediante búsqueda posterior al cursor;
+las inserciones recientes no desplazan páginas anteriores. ADMIN también recibe
+exclusivamente sus propios casos. No se expone total ni identificador de propietario.
+
+Ejemplo de consulta (variables ficticias `{"page":{"first":20}}`):
+
+```graphql
+query Historial($page: PageInput) {
+  cases(page: $page) {
+    nodes { id declaredSeller status domain createdAt }
+    pageInfo { endCursor hasNextPage }
+  }
+}
+```
+
+Una lista sin casos devuelve `nodes: []`, `endCursor: null`, `hasNextPage: false`.
+El cursor proviene del proveedor y no se fabrica en el BFF. La credencial interna
+protege tanto el transporte como la firma del cursor; al rotarla los cursores
+anteriores dejan de ser válidos y la interfaz debe volver a la primera página.

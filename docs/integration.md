@@ -13,10 +13,10 @@ Un contrato versionado aprobado posteriormente prevalece y exige revisar esta ta
 definidos en `authorization.md`. No es un argumento público. Acceso anónimo a
 cuentas lleva solo `correlationId` e identidad autenticada del BFF.
 Paquete de cuentas: `scamradar.analysis.v1`, servicio AccountService.
-Cases.CreateCase/GetCase/GetAnalysis consumen scamradar.cases.v1 del commit
-ada5c79 de analysis, ver cases.md. domainReports usa NormalizeDomain/ListReportHistory;
-investigation usa GetInvestigationJob. Las operaciones todavía sin adaptador conservan
-su carácter de propuesta; el mapa ejecutable está en services.md.
+Cases.CreateCase/GetCase/GetAnalysis/ListCases consumen scamradar.cases.v1,
+con la extensión aditiva de historial privado; ver cases.md. domainReports usa NormalizeDomain/ListReportHistory;
+investigation usa GetInvestigationJob. Alta, detalle y moderación usan el servicio
+scamradar.reports.v1.ReportWorkflow; el mapa de esta extensión está en reports-workflow.md.
 
 | GraphQL v1 | Destino / operación (estado indicado arriba) | Entrada o adaptación mínima |
 | --- | --- | --- |
@@ -28,10 +28,10 @@ su carácter de propuesta; el mapa ejecutable está en services.md.
 | `case` | gRPC Cases.GetCase | id + contexto |
 | `analysis` | gRPC Cases.GetAnalysis | caseId + contexto; ausencia válida distinta de NOT_FOUND |
 | `domainReports` | gRPC Reports.NormalizeDomain + ListReportHistory | dominio, page + contexto; proyección mínima por estado |
-| `report` | gRPC Reports.GetReport | id + contexto; autor o ADMIN |
-| `pendingReports` | gRPC Reports.ListPendingReports | page + contexto ADMIN |
-| `createReport` | gRPC Reports.CreateReport | entrada + contexto; autor/estado asignados en reports |
-| `reviewReport` | gRPC Reports.ReviewReport | entrada + contexto; comprobar rol vigente en AccountService.GetAccount |
+| `report` | gRPC ReportWorkflow.GetReport | id + contexto; autor o ADMIN |
+| `pendingReports` | gRPC ReportWorkflow.ListPendingReports | page + contexto ADMIN |
+| `createReport` | gRPC ReportWorkflow.CreateReport | entrada + contexto; autor/estado asignados en reports |
+| `reviewReport` | gRPC ReportWorkflow.ReviewReport | entrada + contexto; comprobar rol vigente en AccountService.GetAccount |
 | `followedDomains` | AMQP ListFollowedDomains | page + contexto |
 | `followDomain` | AMQP FollowDomain | dominio + contexto |
 | `unfollowDomain` | AMQP UnfollowDomain | dominio + contexto |

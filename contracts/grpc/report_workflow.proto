@@ -1,0 +1,47 @@
+syntax = "proto3";
+package scamradar.reports.v1;
+option csharp_namespace = "ScamRadar.Reports.Api.Workflow";
+import "reports.proto";
+
+// Extensión v1: identidad exclusivamente mediante metadata interna autenticada.
+message CreateReportRequest {
+  string domain = 1;
+  string description = 2;
+  string declared_seller = 3;
+}
+message GetReportRequest { string id = 1; }
+message PendingReportsRequest {
+  int32 page_size = 1;
+  int32 page_token = 2;
+}
+message ReportReviewRecord {
+  .reports.ReviewStatus decision = 1;
+  string reason = 2;
+  string reviewed_at = 3;
+}
+message ReportRecord {
+  string id = 1;
+  string domain = 2;
+  string description = 3;
+  string declared_seller = 4;
+  .reports.ReviewStatus status = 5;
+  int32 version = 6;
+  string created_at = 7;
+  repeated ReportReviewRecord reviews = 8;
+}
+message PendingReportsResponse {
+  repeated ReportRecord items = 1;
+  string next_page_token = 2;
+}
+message ReviewReportRequest {
+  string report_id = 1;
+  .reports.ReviewStatus decision = 2;
+  string reason = 3;
+  int32 expected_version = 4;
+}
+service ReportWorkflow {
+  rpc CreateReport(CreateReportRequest) returns (ReportRecord);
+  rpc GetReport(GetReportRequest) returns (ReportRecord);
+  rpc ListPendingReports(PendingReportsRequest) returns (PendingReportsResponse);
+  rpc ReviewReport(ReviewReportRequest) returns (ReportRecord);
+}

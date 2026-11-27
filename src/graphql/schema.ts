@@ -1,4 +1,5 @@
 import { TRACKING_OPERATIONS, type TrackingOperations } from '../tracking/operations';
+import type { ReportsOperations } from '../reports/workflow.operations';
 import type { ServiceOperations } from '../services/operations';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,7 +10,8 @@ import { PublicError } from '../security/errors';
 import type { RequestContext } from '../security/identity';
 import type { CasesService } from '../cases/cases.service';
 
-export function createSchema(auth: AuthService, guard: AccessGuard, cases: CasesService, services: ServiceOperations, tracking?: TrackingOperations) {
+export function createSchema(auth: AuthService, guard: AccessGuard, cases: CasesService, services: ServiceOperations,
+  tracking?: TrackingOperations, reports?: ReportsOperations) {
   const directory = join(process.cwd(), 'contracts/schema');
   const source = readdirSync(directory).filter((file) => file.endsWith('.graphql')).sort()
     .map((file) => readFileSync(join(directory, file), 'utf8')).join('\n');
@@ -27,11 +29,14 @@ export function createSchema(auth: AuthService, guard: AccessGuard, cases: Cases
           return auth.access(args.input, field.name === 'register', context);
         }
         if (field.name === 'me') return auth.currentAccount(context);
-        if (['createCase', 'case', 'analysis'].includes(field.name)) return cases.execute(field.name, args, context);
+        if (['cases', 'createCase', 'case', 'analysis'].includes(field.name)) return cases.execute(field.name, args, context);
         if (['domainReports', 'startInvestigation', 'retryInvestigation', 'investigation'].includes(field.name)) {
           return services.execute(field.name, args, context);
         }
         if (TRACKING_OPERATIONS.has(field.name) && tracking) return tracking.execute(field.name, args, context);
+        if (['report', 'pendingReports', 'createReport', 'reviewReport'].includes(field.name) && reports) {
+          return reports.execute(field.name, args, context);
+        }
         throw new PublicError('SERVICE_UNAVAILABLE');
       };
     }

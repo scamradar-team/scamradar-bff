@@ -4,6 +4,9 @@
   cursor firmado vinculado a cuenta/dominio, incluida manipulación.
 - `reports.test.ts`: descriptor real y transporte gRPC contra un doble explícito;
   proyección mínima, estado pendiente, paginación en origen, identidad, errores y deadline.
+- `report-workflow.test.ts`: altas, lectura, moderación con control de versión,
+  paginación administrativa, permisos, identidad en metadata, validación de entrada,
+  respuestas incompatibles y errores gRPC saneados.
 - `investigator.test.ts`: transporte fetch doble para aceptación/reintento, identidad
   interna, conflicto, HTTP de error, formato/tamaño, cancelación y ausencia de reintentos;
   valida respuestas y entradas sin inventar informes.
