@@ -1,0 +1,6 @@
+{
+  "configuration": ["analysis/configmap.example.yaml", "reports/configmap.example.yaml", "investigator/configmap.example.yaml"],
+  "infrastructure": ["postgres/postgres-analysis.yaml", "postgres/postgres-reports.yaml", "postgres/postgres-tracking.yaml", "rabbitmq/rabbitmq.yaml"],
+  "migrations": ["migrations/analysis-migrate.yaml", "kind/reports-migrate.yaml", "migrations/tracking-migrate.yaml"],
+  "applications": ["analysis/service.yaml", "reports/service.yaml", "investigator/service.yaml", "analysis/deployment.yaml", "reports/deployment.yaml", "tracking/deployment.yaml", "investigator/deployment.yaml", "bff/service.yaml", "bff/deployment.yaml"]
+}
