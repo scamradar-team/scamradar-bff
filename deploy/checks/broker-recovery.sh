@@ -7,10 +7,13 @@ ENV_FILE=${1:?Indica el archivo de variables privado (ver integrated.env.example
 cd "$(dirname "$0")/.."
 set -a; . "$ENV_FILE"; set +a
 PROJECT=${PROJECT:-scamradar-local}
+# Git Bash en Windows: no reescribir rutas de contenedor (/checks) y montar con ruta C:/...
+export MSYS_NO_PATHCONV=1
+HOST_DIR=$(pwd -W 2>/dev/null || pwd)
 
 compose() { docker compose --env-file "$ENV_FILE" -p "$PROJECT" -f compose.broker.yaml -f compose.tracking.yaml "$@"; }
 check() {
-  compose run --rm --no-deps -T -v "$PWD/checks:/checks:ro" -e NODE_PATH=/app/node_modules \
+  compose run --rm --no-deps -T -v "$HOST_DIR/checks:/checks:ro" -e NODE_PATH=/app/node_modules \
     -e AMQP_URL="amqp://$RABBITMQ_USER:$RABBITMQ_PASSWORD@rabbitmq:5672" tracking node /checks/amqp-check.cjs "$@"
 }
 expect() { if [ "$1" = "$2" ]; then echo "OK   $3 = $1"; else echo "FALLA $3 = $1 (esperado $2)"; exit 1; fi; }

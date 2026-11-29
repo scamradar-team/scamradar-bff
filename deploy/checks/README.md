@@ -17,3 +17,8 @@ Scripts para verificar el entorno integrado con servicios reales. Requieren Dock
   del contenedor de investigator y exige las seis herramientas MCP descubiertas por HTTP.
 
 Variable opcional: `PROJECT` (nombre del proyecto Compose; por defecto `scamradar-local`).
+
+En Windows se ejecutan con Git Bash, desde `scamradar-bff/deploy` (en PowerShell:
+`& "C:\Program Files\Git\bin\bash.exe" checks/broker-recovery.sh "C:/ruta/privada/integrado.env"`).
+`deploy/.gitattributes` mantiene los `.sh` con fin de línea LF, y `broker-recovery.sh` desactiva la
+conversión de rutas de Git Bash (`MSYS_NO_PATHCONV`) y monta `checks/` con la ruta de Windows.

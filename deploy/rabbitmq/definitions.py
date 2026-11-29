@@ -72,7 +72,10 @@ def main():
     parser.add_argument("--env-file", required=True, help="Archivo privado del entorno integral")
     parser.add_argument("--output", required=True, help="Ruta de salida, fuera del repositorio")
     args = parser.parse_args()
-    env = read_env_file(args.env_file)
+    try:
+        env = read_env_file(args.env_file)
+    except FileNotFoundError:
+        raise SystemExit(f"No existe el archivo privado {args.env_file}. Créalo desde integrated.env.example.")
     try:
         passwords = {name: env[variable] for name, variable in PASSWORD_VARIABLES.items()}
         document = build_definitions(env["RABBITMQ_USER"], env["RABBITMQ_PASSWORD"], passwords)
