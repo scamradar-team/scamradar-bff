@@ -16,3 +16,7 @@ no configura frontend, seguimiento, exposición pública ni bases persistentes.
 
 Los Deployments y Services de las aplicaciones Analysis/Reports están documentados en
 [analysis-reports.md](analysis-reports.md), con sus variables externas y probes.
+
+El entorno integral local (broker, tracking, analysis, reports, investigator y BFF en una sola
+red), sus comprobaciones y los manifiestos de RabbitMQ, tracking e investigator están en
+[integrated.md](integrated.md).
