@@ -23,3 +23,32 @@ kubectl apply -f deploy/investigator/deployment.yaml
 ```
 
 Imagen: `docker build -t scamradar-investigator:latest ../scamradar-investigator` y `kind load docker-image`.
+
+## Identidad del proceso y comprobación
+
+El Deployment fija `runAsUser: 10001` y `runAsGroup: 10001`, correspondientes al
+usuario de la imagen, y conserva `runAsNonRoot: true`. El UID numérico permite al
+kubelet verificar la política incluso cuando Dockerfile declara un nombre de usuario.
+No retirar la política para solucionar un error de arranque.
+
+Con Secrets externos, imagen cargada y dependencias preparadas según esta guía:
+
+```sh
+kubectl rollout status deployment/scamradar-investigator -n scamradar --timeout=180s
+kubectl exec deployment/scamradar-investigator -n scamradar -- id
+```
+
+El proceso debe mostrar UID/GID 10001. Comprobar también los logs del servicio;
+un Pod Running por sí solo no demuestra conexión con sus dependencias.
+
+### Resultado — 29/11/2026
+
+Verificación con la imagen construida desde main en un clúster kind v0.33.0 aislado,
+con Secrets temporales y las dependencias PostgreSQL/RabbitMQ de los manifiestos.
+El Pod corregido quedó Ready con UID/GID 10001. GET /health respondió y el
+cliente MCP descubrió las seis herramientas mediante el Service interno.
+
+Como control negativo, una copia temporal del manifiesto anterior quedó en
+CreateContainerConfigError por usuario no numérico con runAsNonRoot. La versión
+corregida superó ese bloqueo conservando la política de seguridad. Se retiraron
+el clúster descartable, sus volúmenes y las credenciales al terminar.
