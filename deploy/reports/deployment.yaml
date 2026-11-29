@@ -15,6 +15,42 @@ spec:
       labels:
         app: scamradar-reports
     spec:
+      initContainers:
+        - name: wait-for-reports-database
+          image: postgres:16-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685
+          command: ["/bin/sh", "-c"]
+          args:
+            - >-
+              attempt=1;
+              while [ "$attempt" -le 60 ]; do
+                if pg_isready -t 1 -h "$POSTGRES_HOST" -p "$POSTGRES_PORT"; then
+                  echo 'PostgreSQL de Reports disponible.';
+                  exit 0;
+                fi;
+                echo "Esperando PostgreSQL de Reports (intento $attempt/60)...";
+                attempt=$((attempt + 1));
+                sleep 1;
+              done;
+              echo 'PostgreSQL de Reports no respondió tras 60 intentos.' >&2;
+              exit 1
+          env:
+            - name: POSTGRES_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: scamradar-reports-config
+                  key: POSTGRES_HOST
+            - name: POSTGRES_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: scamradar-reports-config
+                  key: POSTGRES_PORT
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 64Mi
       containers:
         - name: reports
           image: scamradar-reports:latest
@@ -35,17 +71,21 @@ spec:
             limits:
               cpu: 500m
               memory: 512Mi
+          startupProbe:
+            tcpSocket:
+              port: grpc
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 30
           livenessProbe:
             tcpSocket:
               port: grpc
-            initialDelaySeconds: 20
             periodSeconds: 10
             timeoutSeconds: 2
             failureThreshold: 3
           readinessProbe:
             tcpSocket:
               port: grpc
-            initialDelaySeconds: 5
             periodSeconds: 5
             timeoutSeconds: 2
             failureThreshold: 3

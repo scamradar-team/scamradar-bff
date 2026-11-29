@@ -1,57 +1,78 @@
-# Despliegue de analysis y reports
+# Despliegue de Analysis y Reports
 
-Estos manifiestos describen los Deployments y Services internos de
-`scamradar-analysis` y `scamradar-reports` en el namespace `scamradar`. Las imágenes
-`scamradar-analysis:latest` y `scamradar-reports:latest` son referencias
-configurables: cámbialas por las referencias publicadas en el entorno destino.
-No se incluye un manifiesto para crear el namespace ni recursos globales del clúster.
+Estos manifiestos describen únicamente los procesos de Analysis y Reports y sus Services
+internos en el namespace `scamradar`. Las imágenes `scamradar-analysis:latest` y
+`scamradar-reports:latest` son etiquetas de ejemplo: sustituirlas por las referencias del
+entorno destino antes de aplicar. No crea el namespace, PostgreSQL, RabbitMQ, políticas de
+red ni recursos globales; consulta `postgres-private.md` y `broker.md` para esos componentes.
 
 ## Recursos y puertos
 
-| Componente | Manifiestos | Puerto interno | Service |
+| Componente | Manifiestos | Puerto | Acceso |
 | --- | --- | --- | --- |
-| analysis | `analysis/deployment.yaml`, `analysis/service.yaml` | gRPC/TCP 50051 | ClusterIP `scamradar-analysis:50051` |
-| reports | `reports/deployment.yaml`, `reports/service.yaml` | gRPC/TCP 8080 | ClusterIP `scamradar-reports:8080` |
+| Analysis | `analysis/deployment.yaml`, `analysis/service.yaml` | gRPC/TCP 50051 | ClusterIP `scamradar-analysis:50051` |
+| Reports | `reports/deployment.yaml`, `reports/service.yaml` | gRPC/TCP 8080 | ClusterIP `scamradar-reports:8080` |
 
-Las probes de ambos Deployments usan `tcpSocket`: liveness detecta que el puerto
-del proceso dejó de aceptar conexiones y reinicia el contenedor tras tres fallos;
-readiness retira temporalmente el Pod del Service mientras el puerto no acepte
-conexiones. No realizan una llamada RPC de salud.
+Los Services seleccionan los Pods con `app: scamradar-analysis` y `app: scamradar-reports`.
+No se declara exposición pública. Las probes TCP confirman únicamente que el listener interno
+acepta conexiones; no hacen RPC de salud ni validan autorización.
 
-## Configuración externa obligatoria
+## Configuración y secretos
 
-Antes de crear los Deployments, el namespace `scamradar` debe existir y deben
-crearse los ConfigMaps y Secrets nombrados en `envFrom`. Los archivos
-`configmap.example.yaml` solo contienen valores no sensibles y pueden servir de
-plantilla; revisar sus destinos y parámetros para el entorno.
+Aplicar los ConfigMaps revisados de `analysis/` y `reports/`. Nombres de Secret y claves que
+los Deployments leen mediante `envFrom`:
 
-| Componente | ConfigMap: claves exactas | Secret: claves exactas |
-| --- | --- | --- |
-| analysis | `GRPC_PORT`, `REPORTS_GRPC_TARGET`, `TRACKING_EXCHANGE`, `OUTBOX_POLL_INTERVAL_SECONDS`, `OUTBOX_BATCH_SIZE` | `DATABASE_URL`, `INTERNAL_AUTH_TOKEN` |
-| reports | `ASPNETCORE_URLS`, `POSTGRES_HOST`, `POSTGRES_PORT` | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` |
+| Secret externo | Claves |
+| --- | --- |
+| `scamradar-analysis-secrets` | `DATABASE_URL`, `INTERNAL_AUTH_TOKEN`, `RABBITMQ_URL` |
+| `scamradar-reports-secrets` | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `REPORTS_INTERNAL_TOKEN`, `RABBITMQ_USER`, `RABBITMQ_PASSWORD` |
 
-`DATABASE_URL` debe contener la cadena de conexión completa, incluidas las
-credenciales, por lo que pertenece al Secret y no al ConfigMap. Configurar allí
-`INTERNAL_AUTH_TOKEN` con el token interno que valida el servicio analysis.
-El Secret de reports proporciona usuario, base y contraseña; el ConfigMap define
-el host `postgres-reports` y el puerto `5432`. No guardar valores reales de Secrets
-en el repositorio. La guía de [PostgreSQL privado](postgres-private.md) documenta
-PVC, políticas de red, migraciones y persistencia.
+`DATABASE_URL` apunta a PostgreSQL de Analysis. `RABBITMQ_URL` es una URL AMQP completa
+con credenciales y queda en Secret. `INTERNAL_AUTH_TOKEN` valida clientes gRPC de Analysis.
+Reports usa `REPORTS_INTERNAL_TOKEN` para validar identidad interna, las claves PostgreSQL
+para su base, y usuario/clave RabbitMQ para publicar eventos.
 
-## Aplicación
+No completar secretos en archivos del repositorio ni aplicar marcadores ficticios. Crear los
+Secrets con el gestor del entorno. Si se usa un archivo temporal protegido fuera del repo:
 
-Tras crear los recursos externos con los valores del entorno y confirmar las
-imágenes, aplicar en este orden:
+```sh
+kubectl create secret generic scamradar-analysis-secrets -n scamradar \
+  --from-env-file=/ruta/privada/analysis.env
+kubectl create secret generic scamradar-reports-secrets -n scamradar \
+  --from-env-file=/ruta/privada/reports.env
+```
 
-```bash
+Los archivos solo contienen las claves listadas en la tabla. Restringir su acceso y eliminarlos
+según el procedimiento del entorno. Los ConfigMaps de ejemplo contienen destinos/topología
+no sensibles que deben alinearse con Services externos de PostgreSQL y RabbitMQ.
+
+## Orden de aplicación
+
+Crear primero el namespace, ConfigMaps, Secrets y Services externos de las bases y del broker.
+Después aplicar los Jobs de migración y esperar su condición `Complete`; Reports necesita su Job
+antes de iniciar el Deployment. Analysis ejecuta además `alembic upgrade head` en la entrada
+de su imagen antes de abrir gRPC; su startup probe espera hasta cinco minutos a que ese paso
+termine y el puerto aparezca.
+
+```sh
 kubectl apply -f deploy/analysis/configmap.example.yaml
 kubectl apply -f deploy/reports/configmap.example.yaml
 kubectl apply -f deploy/analysis/service.yaml
 kubectl apply -f deploy/reports/service.yaml
+kubectl apply -f deploy/migrations/analysis-migrate.yaml
+kubectl wait --for=condition=complete --timeout=5m -n scamradar job/analysis-migrate
+kubectl apply -f deploy/migrations/reports-migrate.yaml
+kubectl wait --for=condition=complete --timeout=5m -n scamradar job/reports-migrate
 kubectl apply -f deploy/analysis/deployment.yaml
 kubectl apply -f deploy/reports/deployment.yaml
 ```
 
-Los Secrets deben crearse por el mecanismo de gestión de secretos del entorno
-antes de aplicar los Deployments. `postgres/secrets.example.yaml` contiene solo
-marcadores `CHANGE_ME_*`; no lo apliques directamente.
+El Job `analysis-migrate` y el arranque de la imagen pueden ejecutar `alembic upgrade head`
+consecutivamente; la segunda ejecución deja el esquema actualizado. Informar fallos de los
+Jobs antes de iniciar el tráfico. El init container de Reports solo espera que PostgreSQL
+acepte conexiones, no sustituye su migración EF Core. Las probes actuales son de socket TCP y
+no certifican disponibilidad de la base, broker o dependencias externas.
+
+Detalles por aplicación: [`analysis/README.md`](analysis/README.md) y
+[`reports/README.md`](reports/README.md). Esta guía no consolida el Compose integral, el broker,
+PostgreSQL ni otros servicios de la aplicación.
