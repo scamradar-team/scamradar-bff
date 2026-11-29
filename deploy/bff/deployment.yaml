@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scamradar-bff
+  namespace: scamradar
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: scamradar-bff}
+  template:
+    metadata:
+      labels: {app: scamradar-bff}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+      containers:
+        - name: bff
+          image: scamradar-bff:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: graphql, containerPort: 3000}
+          envFrom:
+            - configMapRef: {name: scamradar-bff-config}
+            - secretRef: {name: scamradar-bff-secrets}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          startupProbe:
+            tcpSocket: {port: graphql}
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket: {port: graphql}
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket: {port: graphql}
+            periodSeconds: 10

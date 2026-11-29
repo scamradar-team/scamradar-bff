@@ -1,4 +1,8 @@
-# Comprobación mínima de backend
+# Despliegue y comprobaciones
+
+El despliegue integral reproducible en kind está en [kind/README.md](kind/README.md).
+Consolida los manifiestos aportados, las migraciones y la entrada GraphQL del BFF;
+incluye conexión de la web, smoke real y diagnóstico desde un clúster vacío.
 
 `compose.broker.yaml` define el broker inicial compartido. Consulta [broker.md](broker.md)
 para credenciales, uso y verificación con tracking.
