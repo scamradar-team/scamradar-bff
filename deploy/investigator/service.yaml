@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: scamradar-investigator
+  namespace: scamradar
+  labels:
+    app: scamradar-investigator
+spec:
+  type: ClusterIP
+  selector:
+    app: scamradar-investigator
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+      protocol: TCP
+---
+# Solo el BFF (REST) y el propio investigador (sesión MCP del agente) llegan al puerto 8000.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: scamradar-investigator-ingress
+  namespace: scamradar
+spec:
+  podSelector:
+    matchLabels:
+      app: scamradar-investigator
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values: [bff, scamradar-bff, scamradar-investigator]
+      ports:
+        - protocol: TCP
+          port: 8000

@@ -1,0 +1,120 @@
+# Entorno integral local: se combina con compose.broker.yaml y compose.tracking.yaml.
+# Red interna por defecto (sin salida ni puertos); `edge` solo para el BFF (puerto local) y el
+# investigador (salida hacia el proveedor del modelo). Guía: integrated.md.
+services:
+  postgres-analysis:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${ANALYSIS_POSTGRES_USER:-analysis_user}
+      POSTGRES_DB: ${ANALYSIS_POSTGRES_DB:-scamradar_analysis}
+      POSTGRES_PASSWORD: ${ANALYSIS_POSTGRES_PASSWORD:?Configura la clave de PostgreSQL de analysis}
+    volumes: [analysis-postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  analysis:
+    build: ${ANALYSIS_BUILD_CONTEXT:-../../scamradar-analysis}
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${ANALYSIS_POSTGRES_USER:-analysis_user}:${ANALYSIS_POSTGRES_PASSWORD}@postgres-analysis:5432/${ANALYSIS_POSTGRES_DB:-scamradar_analysis}
+      INTERNAL_AUTH_TOKEN: ${ANALYSIS_INTERNAL_TOKEN:?Configura el token interno de analysis}
+      GRPC_PORT: 50051
+      REPORTS_GRPC_TARGET: reports:8080
+      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672/%2F
+      TRACKING_EXCHANGE: scamradar.events
+      ANALYSIS_COMPLETED_ROUTING_KEY: analysis.completed.v1
+    healthcheck:
+      test: [CMD, python, -c, "import socket; socket.create_connection(('127.0.0.1', 50051), 2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+    depends_on:
+      postgres-analysis: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+  postgres-reports:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${REPORTS_POSTGRES_USER:-reports_user}
+      POSTGRES_DB: ${REPORTS_POSTGRES_DB:-scamradar_reports}
+      POSTGRES_PASSWORD: ${REPORTS_POSTGRES_PASSWORD:?Configura la clave de PostgreSQL de reports}
+    volumes: [reports-postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  reports-migrate:
+    build: ${REPORTS_BUILD_CONTEXT:-../../scamradar-reports}
+    command: [--migrate-only]
+    environment: &reports-env
+      POSTGRES_HOST: postgres-reports
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${REPORTS_POSTGRES_USER:-reports_user}
+      POSTGRES_DB: ${REPORTS_POSTGRES_DB:-scamradar_reports}
+      POSTGRES_PASSWORD: ${REPORTS_POSTGRES_PASSWORD}
+      REPORTS_INTERNAL_TOKEN: ${REPORTS_INTERNAL_TOKEN:?Configura el token interno de reports}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+    restart: "no"
+    depends_on:
+      postgres-reports: {condition: service_healthy}
+  reports:
+    build: ${REPORTS_BUILD_CONTEXT:-../../scamradar-reports}
+    environment: *reports-env
+    healthcheck:
+      test: [CMD, bash, -c, "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    depends_on:
+      reports-migrate: {condition: service_completed_successfully}
+      rabbitmq: {condition: service_healthy}
+  investigator:
+    build: ${INVESTIGATOR_BUILD_CONTEXT:-../../scamradar-investigator}
+    environment:
+      MCP_INTERNAL_TOKEN: ${MCP_INTERNAL_TOKEN:?Configura el token del servidor MCP}
+      BFF_INTERNAL_TOKEN: ${INVESTIGATOR_INTERNAL_TOKEN:?Configura el token del investigador}
+      MCP_SERVER_URL: http://investigator:8000/mcp/
+      MCP_ALLOWED_HOSTS: '["investigator:*","127.0.0.1:*","localhost:*"]'
+      ANALYSIS_GRPC_TARGET: analysis:50051
+      ANALYSIS_INTERNAL_TOKEN: ${ANALYSIS_INTERNAL_TOKEN}
+      REPORTS_GRPC_TARGET: reports:8080
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    networks: [default, edge]
+    depends_on:
+      analysis: {condition: service_healthy}
+      reports: {condition: service_healthy}
+  bff:
+    build:
+      context: ${BFF_BUILD_CONTEXT:-..}
+      target: runtime
+    environment:
+      NODE_ENV: development
+      JWT_SECRET: ${JWT_SECRET:?Configura JWT_SECRET}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      ACCOUNTS_PROTO_PATH: /app/contracts/grpc/analysis.proto
+      ACCOUNTS_GRPC_TARGET: analysis:50051
+      ACCOUNTS_INTERNAL_TOKEN: ${ANALYSIS_INTERNAL_TOKEN}
+      ACCOUNTS_ALLOW_INSECURE: "true"
+      REPORTS_GRPC_TARGET: reports:8080
+      REPORTS_INTERNAL_TOKEN: ${REPORTS_INTERNAL_TOKEN}
+      REPORTS_ALLOW_INSECURE: "true"
+      INVESTIGATOR_URL: http://investigator:8000
+      INVESTIGATOR_INTERNAL_TOKEN: ${INVESTIGATOR_INTERNAL_TOKEN}
+      TRACKING_AMQP_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
+      TRACKING_RPC_TIMEOUT_MS: 3000
+    ports:
+      - "127.0.0.1:${BFF_HTTP_PORT:-3000}:3000"
+    networks: [default, edge]
+    depends_on:
+      analysis: {condition: service_healthy}
+      reports: {condition: service_healthy}
+      investigator: {condition: service_healthy}
+      tracking: {condition: service_started}
+volumes:
+  analysis-postgres-data:
+  reports-postgres-data:
+networks:
+  edge: {}
