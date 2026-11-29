@@ -49,7 +49,7 @@ base y los tokens internos, construye versiones y aplica cuatro fases:
 3. Jobs Alembic, EF Core y Prisma; espera `Complete` antes de iniciar aplicaciones.
 4. Cinco Deployments y Services; espera disponibilidad y ejecuta el smoke real.
 
-El Job de reportes de este perfil usa `--migrate-only` de la imagen publicada por el
+El Job común de reportes usa `--migrate-only` de la imagen publicada por el
 servicio. No construye el bundle EF independiente ni modifica migraciones. Analysis
 reaplica Alembic al iniciar, de manera idempotente. Tracking arranca después de Prisma.
 Repetir `up` conserva contraseñas y PVC, vuelve a comprobar migraciones y ejecuta el smoke;
@@ -111,6 +111,10 @@ Los comandos no imprimen claves ni tokens. Los logs del Job de smoke se guardan 
 `smoke-result.json` sin credenciales. `check` crea datos sintéticos, por lo que debe
 ejecutarse únicamente en este entorno de desarrollo.
 
+La comprobación dedicada de bases, con reinicios y evidencia de PVC, se ejecuta con
+`manage.py databases --state "$STATE_DIR"`. Procedimiento y tablas:
+[PostgreSQL privado](../postgres-private.md).
+
 ## Pruebas y retirada
 
 ```sh
@@ -128,14 +132,15 @@ clúster nuevos. Los resultados comprobados se registran en [verification.md](ve
 
 | Archivo | Responsabilidad, entradas y resultado |
 | --- | --- |
-| `manage.py` | `main()` recibe operación/estado/puertos/referencia; coordina los módulos y devuelve 0/1. `web()` inicia o retira el Compose externo con la URL del clúster. |
+| `manage.py` | `main()` recibe operación (incluida `databases`)/estado/puertos/referencia; coordina los módulos y devuelve 0/1. `web()` inicia o retira el Compose externo con la URL del clúster. |
 | `settings.py` | `prepare_state()` valida y conserva configuración; `write_private()` escribe con permisos; `run()` acota procesos; `kubectl()` fija contexto; `owner_identity()`/`verify_owner()` acreditan nodo y kubeconfig; `require_tools()` comprueba CLI. |
 | `credentials.py` | `ensure_credentials(state)` crea o conserva siete archivos privados; `read_environment(path)` carga claves sin registrarlas. Enlaza únicamente tokens internos que deben coincidir. |
 | `images.py` | `build_images(state, source_ref)` construye snapshots y devuelve/escribe el lock; `load_images()` exporta la plataforma local y carga el archivo en kind. `output()` obtiene metadatos no sensibles de CLI. |
 | `cluster.py` | `ensure_cluster()` crea/reutiliza el clúster acreditado; `remove_cluster()` elimina solo ese clúster; `verify_exposure()` exige una única entrada externa. |
 | `resources.json` | Inventario ordenado de manifiestos aportados por fase, sin Secrets de ejemplo. |
 | `resources.py` | `render_resources()` resuelve imágenes y rechaza versiones sin mapear; `configure()` aplica claves externas/configuración BFF; `apply_object()`/`apply_phase()` envían recursos; `deploy()` espera infraestructura, Jobs y aplicaciones. |
-| `reports-migrate.yaml` | Job EF Core del perfil, con la misma imagen versionada de reportes y configuración externa. |
+| `database_client.py` | `resource(state, kind, name)` consulta metadatos; `sql(state, service, statement, password, rejected)` ejecuta SQL por TCP sin registrar claves y distingue rechazo de autenticación; `database_client(state, service)` administra el cliente psql temporal usando la imagen PostgreSQL desplegada. |
+| `database_checks.py` | `check_databases(state)` valida contexto, Services, Jobs, claves y persistencia; devuelve/escribe evidencia sin secretos. `inspect_schema(state, service, password)` devuelve tablas e historial; `restart_database(state, service)` exige otro Pod con el mismo PVC. |
 | `checks_runner.py` | `check_cluster()` crea ConfigMap/Job de smoke, recoge su resultado y descubre herramientas MCP desde el Pod investigador. `wait_checks()` distingue éxito, fallo y plazo agotado; requiere proveedor sin clave. |
 | `web.compose.yaml` | Contenedor de desarrollo de la web, URL GraphQL configurable y un puerto loopback. |
 | `checks/` y `tests/` | Smoke real y pruebas de configuración; sus README describen parámetros, retornos y dependencias. |

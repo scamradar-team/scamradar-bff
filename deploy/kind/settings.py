@@ -13,7 +13,7 @@ NODE_IMAGE = "kindest/node@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620f
 
 
 def run(command, **kwargs):
-    return subprocess.run(command, check=True, timeout=kwargs.pop("timeout", 600), **kwargs)
+    return subprocess.run(command, check=kwargs.pop("check", True), timeout=kwargs.pop("timeout", 600), **kwargs)
 
 
 def kubectl(state, *arguments, **kwargs):

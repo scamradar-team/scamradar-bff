@@ -1,84 +1,105 @@
-# PostgreSQL privado y migraciones
+# PostgreSQL privado, migraciones y persistencia
 
-Cada servicio usa su StatefulSet, PVC de 1 GiB, credenciales y Service `ClusterIP`
-independientes. Los pods montan el PVC en `/var/lib/postgresql/data` con `subPath:
-pgdata`; no se publica ningún puerto en el host. Las NetworkPolicies permiten
-ingreso solo desde el pod de servicio y su Job de migración. El CNI del clúster debe
-implementar NetworkPolicy para que esas reglas se apliquen.
+Cada servicio conserva su PostgreSQL, usuario, contraseña, Service `ClusterIP` y PVC
+independientes de 1 GiB. Ninguna base publica puertos del host. Los StatefulSets
+montan `/var/lib/postgresql/data` con `subPath: pgdata`; un reemplazo de Pod conserva
+el PVC. Eliminar el clúster kind destruye sus volúmenes locales.
 
-## Configuración y esquemas
+## Conexiones y tablas
 
-| Servicio | Service / Secret | Configuración de conexión |
-| --- | --- | --- |
-| analysis | `postgres-analysis:5432` / `scamradar-analysis-secrets` | `DATABASE_URL` (psycopg2) y `INTERNAL_AUTH_TOKEN`; usuario y DB `analysis_user` / `scamradar_analysis`. |
-| reports | `postgres-reports:5432` / `scamradar-reports-secrets` | ConfigMap `scamradar-reports-config`: `POSTGRES_HOST`, `POSTGRES_PORT`, `ASPNETCORE_URLS`; Secret: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`. |
-| tracking | `postgres-tracking:5432` / `scamradar-tracking-secrets` | `DATABASE_URL` (Prisma) y `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`; usuario y DB `tracking` / `tracking`. Usa PostgreSQL 17 como el Compose hermano. |
+| Servicio | Destino interno / Secret | Usuario / base | Tablas de aplicación |
+| --- | --- | --- | --- |
+| Analysis | `postgres-analysis:5432` / `scamradar-analysis-secrets` | `analysis_user` / `scamradar_analysis` | `accounts`, `cases`, `case_analyses`, `analysis_jobs`, `analysis_reports`, `outbox_events`, `investigation_retries` |
+| Reports | `postgres-reports:5432` / `scamradar-reports-secrets` | `reports_user` / `scamradar_reports` | `reports`, `report_reviews`, `report_outbox` |
+| Tracking | `postgres-tracking:5432` / `scamradar-tracking-secrets` | `tracking` / `tracking` | `subscriptions`, `notifications`, `processed_events`, `processed_requests` |
 
-analysis crea `accounts`, `cases`, `case_analyses`, `analysis_jobs`,
-`analysis_reports` y `outbox_events` mediante Alembic. reports crea `reports`,
-con índice `ix_reports_domain` y columna `evidence_references` (`text[]`).
-tracking crea `subscriptions`, `notifications`, `processed_events` y
-`processed_requests`, según `../scamradar-tracking/prisma/schema.prisma` y la
-migración `20261115000000_init`; no se modifica ninguno de esos archivos.
+Analysis usa `DATABASE_URL` con driver psycopg2; Tracking usa `DATABASE_URL` con
+Prisma. Reports obtiene host/puerto del ConfigMap y usuario/contraseña/base del
+Secret. Las tres claves PostgreSQL también inicializan sus StatefulSets.
+Los tokens internos y las claves RabbitMQ son independientes de las contraseñas
+PostgreSQL. Ningún servicio necesita credenciales ni tablas de otra base.
 
-La imagen tracking trabaja en `/app` e incluye `prisma/schema.prisma`,
-`prisma.config.ts` y `prisma/migrations/`. El Job ejecuta el script exacto
-`npm run migrate:deploy` de `package.json` desde `/app`; Prisma toma el schema y
-la ruta de migraciones de `prisma.config.ts`, y `DATABASE_URL` del Secret.
-El proyecto no tiene carpeta `deploy/` ni ConfigMap: no expone puertos y su
-comunicación de servicio es por RabbitMQ; `RABBITMQ_URL` es necesaria para el
-servicio, pero no para el Job de migración. Compose publica PostgreSQL en
-`localhost:5433` solo para desarrollo; dentro del clúster se usa
-`postgres-tracking:5432`. El Dockerfile no fija un nombre de imagen; el manifiesto
-usa la etiqueta local `scamradar-tracking:latest`.
+Las relaciones permanecen dentro de cada base: cuentas/casos/análisis e
+investigaciones en Analysis, reportes/revisiones/outbox en Reports y
+suscripciones/notificaciones en Tracking. Los identificadores externos se
+intercambian mediante contratos de servicio, sin relaciones entre bases.
 
-`secrets.example.yaml` solo contiene marcadores `CHANGE_ME_*`; no lo apliques.
-Prepara fuera del repositorio estos archivos con permisos `0600`:
-`$HOME/.config/scamradar/{analysis,reports,tracking}.secret.env`. Deben incluir
-las claves declaradas en la plantilla (analysis además `DATABASE_URL` e
-`INTERNAL_AUTH_TOKEN`; tracking además `DATABASE_URL`). Las contraseñas de las
-cadenas URL deben codificarse para URL. El script los carga directamente en
-Secrets Kubernetes y no imprime sus valores.
+Los historiales son `alembic_version`, `__EFMigrationsHistory` y
+`_prisma_migrations`. Las migraciones originales se conservan en sus servicios:
+Alembic (`alembic/versions`), EF Core (`ScamRadar.Reports.Api/Migrations`) y
+Prisma (`prisma/migrations`). Tracking aplica tanto la inicial como la migración
+`20261126000000_request_fingerprint`, sin copiar ni reescribir SQL aquí.
 
-## Construcción y arranque
+## Arranque reproducible
 
-Necesitas Docker, kubectl con contexto al clúster y las imágenes de analysis,
-reports y tracking. Construye tracking desde el Dockerfile hermano y el migrador
-reports con las migraciones existentes:
+Requisitos y versiones: [perfil kind](kind/README.md). Desde la raíz del BFF:
 
-```bash
-docker build -t scamradar-tracking:latest ../scamradar-tracking
-docker build -f deploy/migrations/reports-migrator.Dockerfile \
-  -t scamradar-reports-migrator:latest ../scamradar-reports
+```sh
+STATE_DIR="$HOME/.local/state/scamradar-kind"
+python3 deploy/kind/manage.py up --state "$STATE_DIR"
 ```
 
-La imagen resultante ejecuta el bundle EF Core (`dotnet ef migrations bundle`),
-construido desde las migraciones existentes de reports. En kind carga esa imagen
-y las imágenes de servicio/migración requeridas con `kind load docker-image`.
-La imagen tracking conserva `prisma/schema.prisma` y las migraciones originales;
-el Job las aplica con `npm run migrate:deploy`.
+Para una comprobación desde cero, usar un directorio externo y un nombre de
+clúster nuevos mediante `--state` y `--cluster`; elegir puertos libres si corresponde.
+El perfil construye imágenes desde revisiones Git, crea los tres PVC y las bases,
+ejecuta los Jobs y espera `Complete` antes de iniciar las aplicaciones:
 
-Desde la raíz del repositorio, ejecuta:
+| Job | Comando de la imagen del servicio |
+| --- | --- |
+| `analysis-migrate` | `alembic upgrade head` |
+| `reports-migrate` | entrada habitual con argumento `--migrate-only` |
+| `tracking-migrate` | `npm run migrate:deploy` desde `/app` |
 
-```bash
-bash deploy/postgres/verify-persistence.sh
-kubectl apply -f deploy/analysis/service.yaml
-kubectl apply -f deploy/reports/service.yaml
-kubectl apply -f deploy/analysis/deployment.yaml
-kubectl apply -f deploy/reports/deployment.yaml
+El Job común de Reports utiliza la misma imagen versionada que su Deployment.
+No requiere construir un bundle EF separado. Repetir el despliegue conserva claves
+y volúmenes y reaplica las migraciones existentes de forma idempotente.
+
+El estado queda fuera de Git con permisos 0700, y credenciales/kubeconfig con 0600.
+`credentials.py` genera claves aleatorias distintas en `analysis.env`, `reports.env`
+y `tracking.env`, además de los secretos de comunicación del perfil. No aplicar
+`postgres/secrets.example.yaml`: solo documenta claves con marcadores de ejemplo.
+No regenerar contraseñas sobre PVC inicializados; conservar el estado mientras
+existan los volúmenes. La rotación requiere un procedimiento coordinado de la base.
+
+## Comprobación y reinicio
+
+```sh
+python3 deploy/kind/manage.py databases --state "$STATE_DIR"
+# Entrada equivalente:
+bash deploy/postgres/verify-persistence.sh --state "$STATE_DIR"
 ```
 
-El script crea el namespace `scamradar`, actualiza Secrets desde los archivos
-locales, aplica ConfigMaps y las tres bases, espera a PostgreSQL, ejecuta los Jobs
-de migración y valida que datos de prueba no aparezcan en las otras bases. Luego
-reinicia cada StatefulSet y verifica que el registro de prueba siga en su PVC.
-No elimina PVCs. Repetirlo vuelve a ejecutar los Jobs; las migraciones son
-repetibles.
+El comando verifica propietario y contexto del clúster antes de operar. Crea un
+cliente psql temporal por base, con las etiquetas autorizadas para migración, y usa
+DNS/Service y TCP autenticado. Comprueba tablas propias, historial de migraciones,
+Jobs completados y ausencia de tablas de otro servicio. Cada base debe rechazar
+las dos contraseñas ajenas con un error de autenticación, no con un fallo de red.
+Las claves viajan por stdin y no aparecen en argumentos ni resultados.
 
-## Validación sin clúster
+A continuación escribe una marca aleatoria, ejecuta `rollout restart` de cada
+StatefulSet y espera disponibilidad. Exige un UID de Pod diferente, el mismo UID
+de PVC y la marca persistida. Retira sus tablas y clientes temporales, y registra
+solo metadatos no sensibles en `database-result.json` del estado externo. Este
+comando provoca indisponibilidad breve: ejecutarlo en el entorno local dedicado,
+sin despliegues ni comprobaciones simultáneas.
 
-Si kind o kubectl no están disponibles, valida sintaxis y estructura YAML con
-PyYAML. Para el API server, cuando haya kubectl, usa `kubectl apply
---dry-run=client -f <manifiesto>` (y `--dry-run=server` con un clúster activo).
-La prueba real requiere un clúster con StorageClass por defecto y un CNI que aplique
-NetworkPolicies; no se ejecuta en este entorno si esas herramientas faltan.
+Para reiniciar una base manualmente, usar el kubeconfig del estado:
+
+```sh
+kubectl --kubeconfig "$STATE_DIR/kubeconfig" -n scamradar rollout restart statefulset/postgres-analysis
+kubectl --kubeconfig "$STATE_DIR/kubeconfig" -n scamradar rollout status statefulset/postgres-analysis --timeout=300s
+```
+
+Repetir para Reports y Tracking si corresponde. Conservar StatefulSets, PVC y
+Secrets. Tras recuperar las bases, `manage.py check --state "$STATE_DIR"` comprueba
+la conexión de las aplicaciones con datos sintéticos. No ejecutar el smoke durante
+un reinicio. Si falla una migración, consultar los logs del Job, corregir su causa y
+repetir `up`; no borrar el volumen para ocultar el fallo.
+
+Las NetworkPolicies admiten únicamente la aplicación propietaria y su migrador.
+Su aplicación efectiva necesita un CNI compatible. El kind predeterminado permite
+verificar Services privados, autenticación y almacenamiento; no demuestra bloqueo
+de tráfico mediante NetworkPolicy. Las imágenes PostgreSQL usan 16 para Analysis y
+Reports, y 17 para Tracking, alineadas con los entornos de esos servicios.
+
+Pruebas y resultados: [verificación PostgreSQL](postgres/verification.md).

@@ -73,7 +73,7 @@ class ConfigurationTests(unittest.TestCase):
 
     def test_all_images_are_resolved_before_apply(self):
         mapping = dict(INFRASTRUCTURE)
-        for name in ("bff", "analysis", "reports", "tracking", "investigator", "reports-migrator"):
+        for name in ("bff", "analysis", "reports", "tracking", "investigator"):
             mapping[f"scamradar-{name}:latest"] = f"scamradar-{name}:kind-revision"
         for phase in ("configuration", "infrastructure", "migrations", "applications"):
             text = render_resources(phase, mapping)

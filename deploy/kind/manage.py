@@ -14,6 +14,7 @@ from credentials import ensure_credentials
 from images import build_images, load_images
 from resources import deploy
 from checks_runner import check_cluster
+from database_checks import check_databases
 
 
 def web(state, settings, start=True):
@@ -25,7 +26,7 @@ def web(state, settings, start=True):
 
 def main():
     parser = argparse.ArgumentParser(description="Despliegue integrado local de ScamRadar")
-    parser.add_argument("command", choices=("up", "check", "status", "web", "down"))
+    parser.add_argument("command", choices=("up", "check", "databases", "status", "web", "down"))
     parser.add_argument("--state", default=str(Path.home() / ".local/state/scamradar-kind"))
     parser.add_argument("--cluster")
     parser.add_argument("--port", type=int)
@@ -47,6 +48,8 @@ def main():
     elif args.command == "check":
         verify_exposure(state)
         check_cluster(state, json.loads((state / "images.lock.json").read_text()))
+    elif args.command == "databases":
+        check_databases(state)
     elif args.command == "status":
         kubectl(state, "-n", NAMESPACE, "get", "pods,svc,pvc,jobs")
     elif args.command == "web":

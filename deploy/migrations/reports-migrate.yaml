@@ -14,8 +14,9 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: ef-core
-          image: scamradar-reports-migrator:latest
+          image: scamradar-reports:latest
           imagePullPolicy: IfNotPresent
+          args: [--migrate-only]
           envFrom:
             - secretRef:
                 name: scamradar-reports-secrets
