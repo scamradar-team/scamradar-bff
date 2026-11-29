@@ -21,7 +21,7 @@ services:
       INTERNAL_AUTH_TOKEN: ${ANALYSIS_INTERNAL_TOKEN:?Configura el token interno de analysis}
       GRPC_PORT: 50051
       REPORTS_GRPC_TARGET: reports:8080
-      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672/%2F
+      RABBITMQ_URL: amqp://analysis:${ANALYSIS_RABBITMQ_PASSWORD:?Configura la clave AMQP de analysis}@rabbitmq:5672/%2F
       TRACKING_EXCHANGE: scamradar.events
       ANALYSIS_COMPLETED_ROUTING_KEY: analysis.completed.v1
     healthcheck:
@@ -55,8 +55,8 @@ services:
       POSTGRES_PASSWORD: ${REPORTS_POSTGRES_PASSWORD}
       REPORTS_INTERNAL_TOKEN: ${REPORTS_INTERNAL_TOKEN:?Configura el token interno de reports}
       RABBITMQ_HOST: rabbitmq
-      RABBITMQ_USER: ${RABBITMQ_USER}
-      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      RABBITMQ_USER: reports
+      RABBITMQ_PASSWORD: ${REPORTS_RABBITMQ_PASSWORD:?Configura la clave AMQP de reports}
     restart: "no"
     depends_on:
       postgres-reports: {condition: service_healthy}
@@ -103,7 +103,7 @@ services:
       REPORTS_ALLOW_INSECURE: "true"
       INVESTIGATOR_URL: http://investigator:8000
       INVESTIGATOR_INTERNAL_TOKEN: ${INVESTIGATOR_INTERNAL_TOKEN}
-      TRACKING_AMQP_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
+      TRACKING_AMQP_URL: amqp://bff:${BFF_RABBITMQ_PASSWORD:?Configura la clave AMQP del BFF}@rabbitmq:5672
       TRACKING_RPC_TIMEOUT_MS: 3000
     ports:
       - "127.0.0.1:${BFF_HTTP_PORT:-3000}:3000"

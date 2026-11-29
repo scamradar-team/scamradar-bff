@@ -130,7 +130,7 @@ clúster nuevos. Los resultados comprobados se registran en [verification.md](ve
 | --- | --- |
 | `manage.py` | `main()` recibe operación/estado/puertos/referencia; coordina los módulos y devuelve 0/1. `web()` inicia o retira el Compose externo con la URL del clúster. |
 | `settings.py` | `prepare_state()` valida y conserva configuración; `write_private()` escribe con permisos; `run()` acota procesos; `kubectl()` fija contexto; `owner_identity()`/`verify_owner()` acreditan nodo y kubeconfig; `require_tools()` comprueba CLI. |
-| `credentials.py` | `ensure_credentials(state)` crea o conserva siete archivos privados; `read_environment(path)` carga claves sin registrarlas. Enlaza únicamente tokens internos que deben coincidir. |
+| `credentials.py` | `ensure_credentials(state)` crea o conserva siete archivos privados más `rabbitmq-definitions.json` (usuarios AMQP por servicio, aplicado como Secret `scamradar-rabbitmq-definitions` por `definitions_secret(state)`); `read_environment(path)` carga claves sin registrarlas. Enlaza únicamente tokens internos que deben coincidir. |
 | `images.py` | `build_images(state, source_ref)` construye snapshots y devuelve/escribe el lock; `load_images()` exporta la plataforma local y carga el archivo en kind. `output()` obtiene metadatos no sensibles de CLI. |
 | `cluster.py` | `ensure_cluster()` crea/reutiliza el clúster acreditado; `remove_cluster()` elimina solo ese clúster; `verify_exposure()` exige una única entrada externa. |
 | `resources.json` | Inventario ordenado de manifiestos aportados por fase, sin Secrets de ejemplo. |

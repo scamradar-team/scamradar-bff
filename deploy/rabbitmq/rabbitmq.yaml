@@ -74,10 +74,23 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /var/lib/rabbitmq
+            # Usuarios por servicio y permisos mínimos, importados al arrancar (ver README.md).
+            - name: definitions
+              mountPath: /etc/rabbitmq/definitions.json
+              subPath: definitions.json
+              readOnly: true
+            - name: definitions
+              mountPath: /etc/rabbitmq/conf.d/20-definitions.conf
+              subPath: 20-definitions.conf
+              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: rabbitmq-data
+        - name: definitions
+          secret:
+            secretName: scamradar-rabbitmq-definitions
+            defaultMode: 0440
 ---
 apiVersion: v1
 kind: Service

@@ -17,6 +17,10 @@ BFF, cada servicio con su PostgreSQL y credenciales propias. La web se levanta a
 2. Copiar `integrated.env.example` fuera del repositorio y reemplazar cada `CHANGE_ME`. Las
    credenciales iniciales se aplican al crear los volúmenes; cambiarlas después no rota claves
    existentes (`down --volumes` borra los datos).
+3. Generar las definiciones de RabbitMQ (un usuario por servicio con permisos mínimos) en la
+   ruta indicada por `RABBITMQ_DEFINITIONS_FILE`:
+   `python3 rabbitmq/definitions.py --env-file "$ENV" --output /ruta/privada/rabbitmq-definitions.json`.
+   Repetirlo si cambia alguna clave AMQP y reiniciar el broker. Detalle en `rabbitmq/README.md`.
 
 ## Arranque
 

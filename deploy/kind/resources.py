@@ -2,7 +2,7 @@
 import json
 import re
 from settings import DEPLOY, NAMESPACE, kubectl
-from credentials import SECRET_FILES, read_environment
+from credentials import DEFINITIONS_SECRET, SECRET_FILES, definitions_secret, read_environment
 
 
 def render_resources(phase, mapping):
@@ -31,6 +31,9 @@ def configure(state, settings):
         apply_object(state, {"apiVersion": "v1", "kind": "Secret", "type": "Opaque",
                             "metadata": {"name": name, "namespace": NAMESPACE},
                             "stringData": read_environment(state / filename)})
+    apply_object(state, {"apiVersion": "v1", "kind": "Secret", "type": "Opaque",
+                        "metadata": {"name": DEFINITIONS_SECRET, "namespace": NAMESPACE},
+                        "stringData": definitions_secret(state)})
     origins = ",".join(f"http://{host}:{settings['web_port']}" for host in ("127.0.0.1", "localhost"))
     data = {
         "NODE_ENV": "development", "PORT": "3000", "CORS_ORIGINS": origins,

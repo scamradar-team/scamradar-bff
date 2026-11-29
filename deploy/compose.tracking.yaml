@@ -18,7 +18,7 @@ services:
       context: ${TRACKING_BUILD_CONTEXT:-../../scamradar-tracking}
     environment:
       DATABASE_URL: ${TRACKING_DATABASE_URL:?Configura la conexión privada de tracking}
-      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
+      RABBITMQ_URL: amqp://tracking:${TRACKING_RABBITMQ_PASSWORD:?Configura la clave AMQP de tracking}@rabbitmq:5672
       RPC_TIMEOUT_MS: ${RPC_TIMEOUT_MS:-5000}
       AMQP_PREFETCH: ${AMQP_PREFETCH:-10}
     depends_on:

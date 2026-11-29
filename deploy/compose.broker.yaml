@@ -3,10 +3,13 @@ services:
     image: rabbitmq:4.1-management-alpine
     hostname: scamradar-rabbitmq
     environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?Configura el usuario del broker}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?Configura el usuario de operación del broker}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Configura una clave privada del broker}
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
+      # Usuarios por servicio y permisos mínimos (ver rabbitmq/README.md y rabbitmq/definitions.py).
+      - ${RABBITMQ_DEFINITIONS_FILE:?Genera las definiciones con rabbitmq/definitions.py}:/etc/rabbitmq/definitions.json:ro
+      - ./rabbitmq/20-definitions.conf:/etc/rabbitmq/conf.d/20-definitions.conf:ro
     healthcheck:
       test: [CMD, rabbitmq-diagnostics, -q, check_port_connectivity]
       interval: 3s
