@@ -7,3 +7,8 @@ data:
   ASPNETCORE_URLS: "http://0.0.0.0:8080"
   POSTGRES_HOST: "postgres-reports"
   POSTGRES_PORT: "5432"
+  RABBITMQ_HOST: "rabbitmq"
+  RABBITMQ_PORT: "5672"
+  RABBITMQ_EXCHANGE: "scamradar.events"
+  RABBITMQ_QUEUE: "tracking.reports"
+  RABBITMQ_ROUTING_KEY: "report.validated.v1"

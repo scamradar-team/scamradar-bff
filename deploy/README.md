@@ -13,3 +13,6 @@ Para PostgreSQL privado, migraciones y verificación de persistencia, consulta
 SR-T014 en kind: BFF, analysis, PostgreSQL efímero y Job de comprobación. Cada archivo
 se documenta en smoke/README.md. No es la configuración de despliegue integral:
 no configura frontend, seguimiento, exposición pública ni bases persistentes.
+
+Los Deployments y Services de las aplicaciones Analysis/Reports están documentados en
+[analysis-reports.md](analysis-reports.md), con sus variables externas y probes.
