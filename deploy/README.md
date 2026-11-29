@@ -24,3 +24,6 @@ Los Deployments y Services de las aplicaciones Analysis/Reports están documenta
 El entorno integral local (broker, tracking, analysis, reports, investigator y BFF en una sola
 red), sus comprobaciones y los manifiestos de RabbitMQ, tracking e investigator están en
 [integrated.md](integrated.md).
+
+La [regresión Playwright](e2e/README.md) usa un clúster dedicado con servicios reales
+y solo el proveedor del modelo simulado.

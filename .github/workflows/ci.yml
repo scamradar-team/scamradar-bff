@@ -1,0 +1,30 @@
+name: Calidad del BFF
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    name: Contrato, compilación, pruebas y cobertura
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+      - name: Validar en Docker
+        run: docker build --target validation --tag scamradar-bff:validation .
+
+  runtime:
+    name: Construcción de imagen de ejecución
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+      - name: Construir imagen de ejecución
+        run: docker build --target runtime --tag scamradar-bff:runtime .
