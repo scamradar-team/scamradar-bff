@@ -1,5 +1,7 @@
 # Responsabilidades y alcance
 
+- [`quality.md`](quality.md): pipeline de calidad, comandos Docker, cobertura y alcance de la evidencia.
+
 El BFF implementa el servidor NestJS/Apollo de acceso y ejecuta las políticas de
 la directiva `@access` en cada campo raíz. La directiva aislada continúa siendo
 metadato, no un mecanismo de seguridad fuera de este servidor.

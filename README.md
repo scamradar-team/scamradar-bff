@@ -19,6 +19,7 @@ contra los servicios reales AccountService y Cases de analysis en Docker con dat
 - [Casos y operaciones consumidas](docs/cases.md): cliente Cases, flujo Apollo y verificación reproducible.
 - [Seguimiento y notificaciones](docs/tracking.md): operaciones GraphQL, transporte AMQP, configuración y límites.
 - [Pruebas](tests/README.md): contrato, HTTP y gRPC con dobles identificados.
+- [Calidad automatizada](docs/quality.md): pipeline, cobertura y límites de la validación.
 
 Validación reproducible: `docker build --target validation -t scamradar-bff-validation .`.
 Alternativa local con Node.js 24: `npm ci && npm run validate`.
