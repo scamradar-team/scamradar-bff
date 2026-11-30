@@ -5,7 +5,9 @@
   DNS rebinding). Destinos gRPC: `scamradar-analysis:50051` y `scamradar-reports:8080`.
 - `secrets.example.yaml`: plantilla de `scamradar-investigator-secrets`: `MCP_INTERNAL_TOKEN`,
   `BFF_INTERNAL_TOKEN` (igual a `INVESTIGATOR_INTERNAL_TOKEN` del BFF), `ANALYSIS_INTERNAL_TOKEN`
-  (igual a `INTERNAL_AUTH_TOKEN` de analysis) y `ANTHROPIC_API_KEY` opcional.
+  (igual a `INTERNAL_AUTH_TOKEN` de analysis) y la clave opcional del proveedor del modelo:
+  `GEMINI_API_KEY` con `LLM_PROVIDER=gemini` (por defecto) o `ANTHROPIC_API_KEY` con
+  `LLM_PROVIDER=anthropic`. El ConfigMap fija `LLM_PROVIDER` y el modelo de cada proveedor.
 - `deployment.yaml`: una réplica, puerto 8000, readiness y liveness en `GET /health`, usuario no
   root y sin escalamiento de privilegios.
 - `service.yaml`: Service ClusterIP `scamradar-investigator:8000` y NetworkPolicy que solo admite

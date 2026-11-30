@@ -81,7 +81,11 @@ services:
       ANALYSIS_GRPC_TARGET: analysis:50051
       ANALYSIS_INTERNAL_TOKEN: ${ANALYSIS_INTERNAL_TOKEN}
       REPORTS_GRPC_TARGET: reports:8080
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      MAX_CONCURRENT_INVESTIGATIONS: ${MAX_CONCURRENT_INVESTIGATIONS:-2}
     networks: [default, edge]
     depends_on:
       analysis: {condition: service_healthy}

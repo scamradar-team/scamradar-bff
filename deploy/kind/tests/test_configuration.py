@@ -55,6 +55,7 @@ class ConfigurationTests(unittest.TestCase):
         self.assertEqual(env["bff.env"]["REPORTS_INTERNAL_TOKEN"], env["reports.env"]["REPORTS_INTERNAL_TOKEN"])
         self.assertEqual(env["bff.env"]["INVESTIGATOR_INTERNAL_TOKEN"], env["investigator.env"]["BFF_INTERNAL_TOKEN"])
         self.assertEqual(env["investigator.env"]["ANTHROPIC_API_KEY"], "")
+        self.assertEqual(env["investigator.env"]["GEMINI_API_KEY"], "")
 
     def test_reapplying_does_not_rotate_persistent_database_credentials(self):
         ensure_credentials(self.state)

@@ -10,6 +10,9 @@ data:
   ANALYSIS_GRPC_TARGET: "scamradar-analysis:50051"
   REPORTS_GRPC_TARGET: "scamradar-reports:8080"
   GRPC_TIMEOUT_SECONDS: "5"
+  # Proveedor del modelo: gemini (por defecto) o anthropic; no hay respaldo automático.
+  LLM_PROVIDER: "gemini"
+  GEMINI_MODEL: "gemini-3.5-flash-lite"
   ANTHROPIC_MODEL: "claude-sonnet-5-5"
   AGENT_MAX_STEPS: "8"
   AGENT_TIMEOUT_SECONDS: "60"
