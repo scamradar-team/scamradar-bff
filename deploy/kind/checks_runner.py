@@ -21,7 +21,8 @@ def wait_checks(state):
 
 
 def check_cluster(state, lock):
-    if read_environment(state / "investigator.env").get("ANTHROPIC_API_KEY"):
+    provider_env = read_environment(state / "investigator.env")
+    if provider_env.get("GEMINI_API_KEY") or provider_env.get("ANTHROPIC_API_KEY"):
         raise ValueError("El smoke requiere proveedor sin configurar; no consumirá una API externa.")
     scripts = {path.name: path.read_text() for path in (DEPLOY / "kind/checks").glob("*.py")}
     apply_object(state, {"apiVersion": "v1", "kind": "ConfigMap", "data": scripts,

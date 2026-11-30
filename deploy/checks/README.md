@@ -17,3 +17,37 @@ Scripts para verificar el entorno integrado con servicios reales. Requieren Dock
   del contenedor de investigator y exige las seis herramientas MCP descubiertas por HTTP.
 
 Variable opcional: `PROJECT` (nombre del proyecto Compose; por defecto `scamradar-local`).
+
+## Verificación del 30/11/2026
+
+Ejecución local con Docker Linux arm64, en un proyecto Compose descartable, con credenciales
+aleatorias generadas para la prueba y volúmenes nuevos. Al terminar se eliminaron contenedores,
+volúmenes, redes y el archivo de variables. Revisiones: BFF `4477bc2`, tracking `0f2226a`,
+analysis `7484167`, reports `46f9f6f` e investigator `b95c1b0`.
+
+`broker-recovery.sh` terminó con código 0 y aprobó sus siete comprobaciones:
+
+| Paso | Resultado |
+| --- | --- |
+| Petición/respuesta y evento normal | 1 aviso |
+| Eventos publicados con tracking detenido (duplicado e inválido) | 3 mensajes en `tracking.events` |
+| Reinicio de RabbitMQ | se conservan los 3 mensajes confirmados |
+| Reentrega al volver tracking | 2 avisos: el duplicado no generó un aviso extra |
+| Cola principal tras la reentrega | 0 pendientes |
+| Evento inválido | 1 mensaje nuevo en `tracking.events.dlq` |
+| Reinicio del broker con tracking en marcha | reconexión automática y 3 avisos |
+
+Con el entorno integral completo levantado (`up --wait`, todos los servicios sanos),
+`mcp-check.sh` encontró las seis herramientas MCP por Streamable HTTP en la red integrada.
+El estado de investigator fue `degraded` solo porque esta ejecución no configuró una clave
+del proveedor del modelo; eso no afecta al descubrimiento de herramientas.
+
+### Investigación completa con proveedor real
+
+Con el mismo entorno integral, `LLM_PROVIDER=gemini`, `gemini-3.5-flash-lite` en nivel gratuito
+y `MAX_CONCURRENT_INVESTIGATIONS=1`, un recorrido GraphQL con cuenta temporal (registro, caso,
+análisis, `startInvestigation` y consulta periódica de `investigation`) terminó en `COMPLETED`
+con informe y dos evidencias citadas. La primera ejecución detectó que investigator guardaba el
+nombre de la herramienta como `source` de la evidencia y el BFF rechazaba el informe; tras
+restringir `source` a `analysis`/`reports` en investigator el recorrido pasó. No se registraron
+la clave ni el texto generado.

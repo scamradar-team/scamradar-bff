@@ -32,8 +32,11 @@ Después, en `scamradar-web`: `.env` con `VITE_GRAPHQL_URL=http://localhost:3000
 `docker compose up --build`; abrir http://localhost:5173.
 
 Solo el BFF publica un puerto (`127.0.0.1:3000`). El investigador comparte la red `edge` para
-tener salida hacia el proveedor del modelo; sin `ANTHROPIC_API_KEY` las investigaciones terminan
-en `FAILED` con `PROVIDER_UNAVAILABLE` y el análisis por reglas sigue disponible.
+tener salida hacia el proveedor del modelo, seleccionado con `LLM_PROVIDER` (Gemini por defecto,
+con `GEMINI_API_KEY` y `GEMINI_MODEL`; `anthropic` usa `ANTHROPIC_API_KEY`). Sin la clave del
+proveedor seleccionado las investigaciones terminan en `FAILED` con `PROVIDER_UNAVAILABLE` y el
+análisis por reglas sigue disponible. En el nivel gratuito de Gemini (15 solicitudes por minuto)
+conviene `MAX_CONCURRENT_INVESTIGATIONS=1`.
 
 ## Operación y diagnóstico
 

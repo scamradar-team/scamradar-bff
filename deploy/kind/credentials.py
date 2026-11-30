@@ -40,7 +40,8 @@ def ensure_credentials(state):
     values["tracking-broker.env"] = {"RABBITMQ_URL": broker_url}
     values["rabbitmq.env"] = {"RABBITMQ_DEFAULT_USER": "scamradar", "RABBITMQ_DEFAULT_PASS": keys["broker"]}
     values["investigator.env"] = {"MCP_INTERNAL_TOKEN": keys["mcp"], "BFF_INTERNAL_TOKEN": keys["rest"],
-                                  "ANALYSIS_INTERNAL_TOKEN": keys["accounts"], "ANTHROPIC_API_KEY": ""}
+                                  "ANALYSIS_INTERNAL_TOKEN": keys["accounts"],
+                                  "GEMINI_API_KEY": "", "ANTHROPIC_API_KEY": ""}
     values["bff.env"] = {"JWT_SECRET": keys["jwt"], "ACCOUNTS_INTERNAL_TOKEN": keys["accounts"],
                           "REPORTS_INTERNAL_TOKEN": keys["reports_rpc"],
                           "INVESTIGATOR_INTERNAL_TOKEN": keys["rest"], "TRACKING_AMQP_URL": broker_url}
